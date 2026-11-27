@@ -1,0 +1,16 @@
+{
+  "name": "Hentai Cosplay 源",
+  "apiVersion": 2,
+  "sources": [
+    {
+      "key": "hentaicosplay",
+      "name": "Hentai Cosplay",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "hentaicosplay.js",
+      "description": "Coser 写真图集与视频，支持最新图集、最新视频、关键词与标签筛选"
+    }
+  ]
+}
