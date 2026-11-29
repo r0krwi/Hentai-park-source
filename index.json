@@ -31,6 +31,16 @@
       "category": "asmr",
       "file": "asmroger.js",
       "description": "R18 ASMR 音声与真人类影像，分类浏览、关键词搜索、多线路播放"
+    },
+    {
+      "key": "cosblay",
+      "name": "Cos波蕾",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "cosblay.js",
+      "description": "Coser 写真图集，角色扮演/純情寫真/歐美套圖，关键词与标签搜索"
     }
   ]
 }
