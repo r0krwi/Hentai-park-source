@@ -61,6 +61,36 @@
       "category": "gallery",
       "file": "jrants.js",
       "description": "写真与 Coser 图集，臀乳尤物/AI藝術/歐美/清純美女等分类，支持搜索"
+    },
+    {
+      "key": "imgcup",
+      "name": "ImgCup",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "imgcup.js",
+      "description": "Cosplay 与写真图集，韩国/中国/日本/Cosplay/写真分类"
+    },
+    {
+      "key": "kup4k",
+      "name": "4kUp",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "kup4k.js",
+      "description": "高清 Coser 与写真图集，中文/秀人/亚洲/Coser/韩国分类，图片取 Google CDN 原图"
+    },
+    {
+      "key": "sixteenk",
+      "name": "16K 图片资源库",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sixteenk.js",
+      "description": "图片资源库，最新与热榜两个入口（站点只有番号搜索，无文字搜索）"
     }
   ]
 }

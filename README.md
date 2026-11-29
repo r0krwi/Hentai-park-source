@@ -196,3 +196,27 @@ slug：列表接口同时给 slug 和 id，从链接进来走 `?slug=` 查询，
 两个站都验证过：`node test-two.mjs` 28 项全过（列表 24 条、翻页、各分类、搜索、详情、章节图片
 与详情数量一致、图片是原图、链接解析回同一 ID）。
 
+---
+
+# ImgCup（`imgcup.js`）\# 4kUp（`kup4k.js`）\# 16K（`sixteenk.js`）
+
+又是三个图集站，两个 WordPress + 一个自建 PHP。
+
+**ImgCup（www.imgcup.com）**：和 Cos波蕾 同款模板，接口全开，一万六千多篇。栏目按站点分类：
+韩国、中国、日本、Cosplay、写真、秀人。图源 `cdn.imgcup.com`。
+
+**4kUp（4kup.net）**：四万多篇，栏目是中文、Coser、秀人、亚洲、韩国、Ugirls。这个站的图片有个坑：
+正文里 `<img src>` 是 base64 的占位 GIF，真地址在 `data-src`，而且托管在
+`blogger.googleusercontent.com`（Google 相册 CDN），路径里带 `h600-e30` 这种尺寸段。
+把尺寸段换成 `s0` 就是原图——实测同一张从 32KB 变成 138KB，所以插件取图时统一升到 `s0`。
+站点没有 featuredmedia，封面用正文第一张。
+
+**16K（16k.club）**：自建 PHP + Bootstrap，没有接口，纯 HTML 解析。首页分页是 `/?p=N&size=50`，
+热榜在 `/top.html`，两页的卡片模板还不一样（首页 `.grid-item`，热榜是 Tailwind 的 `.bg-gray-100`），
+所以写了两套解析。详情页图集用 `data-src` 放原图 jpg、`src` 是 webp 缩略图，正文里还混着广告图
+（只有 `src` 没有 `data-src`），所以只认带 `data-src` 的。
+**这个站没有文字搜索**——搜索框是跳到外站的番号搜索，所以插件不实现 `search`，应用里这个源就只有浏览。
+
+三个站都验证过：`node test-three.mjs` 全过（列表、翻页、各分类、详情、章节、图片是原图、链接解析）。
+16K 的热榜第一版写错了解析（热榜用了另一套卡片），测试直接挂了，补了第二套解析才过。
+
