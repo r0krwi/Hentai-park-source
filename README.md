@@ -178,3 +178,21 @@ slug：列表接口同时给 slug 和 id，从链接进来走 `?slug=` 查询，
 
 **没验证到的**：图片在应用里的实际解码（图源是 webp/jpg 混合，尺寸不一，`coverAspect` 用接口给的宽高比）。
 
+---
+
+# Love Asian Babes（`amazonlove.js`）\# 青年美圖（`jrants.js`）
+
+两个站跟 Cos波蕾 是同一套模板（WordPress + GeneratePress），所以 `cosblay.js` 的结构基本能直接搬。
+差别只在「作品 ID 怎么定」：
+
+**amazon-love.com**：永久链接是 `/<slug>.html`，slug 和接口的 `?slug=` 对得上，所以 ID 用 slug，
+详情走 `?slug=` 查询。栏目按站点分类：日本、中国、韩国、Cosplay、写真，四万多篇。
+
+**jrants.com**：永久链接是 `/<年月日><序号>.html`，**跟文章 id 对不上**，接口也不认这串号
+（`?slug=2026111214172` 返回空）。所以 ID 就用链接里的数字，详情先取一次 HTML，从
+`<article id="post-1214172">` 里读出真正的文章 id，再用接口拿干净数据。多一次请求，但链接和列表
+共用同一个 ID，历史记录不会分裂。十万多篇。
+
+两个站都验证过：`node test-two.mjs` 28 项全过（列表 24 条、翻页、各分类、搜索、详情、章节图片
+与详情数量一致、图片是原图、链接解析回同一 ID）。
+

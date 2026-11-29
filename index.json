@@ -41,6 +41,26 @@
       "category": "gallery",
       "file": "cosblay.js",
       "description": "Coser 写真图集，角色扮演/純情寫真/歐美套圖，关键词与标签搜索"
+    },
+    {
+      "key": "amazonlove",
+      "name": "Love Asian Babes",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "amazonlove.js",
+      "description": "亚洲 Coser 与写真图集，日本/中国/韩国/Cosplay 分类，关键词与标签搜索"
+    },
+    {
+      "key": "jrants",
+      "name": "青年美圖",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "jrants.js",
+      "description": "写真与 Coser 图集，臀乳尤物/AI藝術/歐美/清純美女等分类，支持搜索"
     }
   ]
 }
