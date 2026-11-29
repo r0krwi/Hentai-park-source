@@ -253,3 +253,33 @@ slug：列表接口同时给 slug 和 id，从链接进来走 `?slug=` 查询，
 **galleryepic.com**：Next.js 站，接口 `/api/albums` 存在但返回 `{"success":false,"message":"Forbidden"}`，
 要 CSRF 或签名头，需要从真实浏览器的 Network 面板拿到请求头才能接；和 contentnetwork.net 同一个问题。
 
+---
+
+# MMRGB 魅色（`mmrgb.js`）
+
+Discuz! X3.5 论坛，模板是定制过的（UI8 那套），所以不能用 Discuz 默认的 `xst` / `normalthread`
+选择器，得按它自己的 `.card` 结构解析：
+
+- 列表：`/forum-<fid>-<page>.html`，卡片是 `.card`，帖子链接在 `.card-permalink`，
+  **标题在 `<p>` 的 `<br>` 之后**（前面是浏览量、星标数），**封面是自定义属性 `ui8-image`，卡片里没有 `<img>`**。
+  这两点都是我第一版写错、跑测试才发现的。
+- 帖子：`/thread-<tid>-1-<page>.html`，图集在 `img` 的 `zoomfile` / `file` 属性里（Discuz 附件），
+  图床 `attachment.mmrgb.com`。实测一篇 52 张。
+- 论坛搜索要 formhash + POST，做不了，所以这个源没有搜索。
+
+验证：`node test-mmrgb.mjs` 全过（列表、翻页、三个版块、详情、章节、原图、链接解析）。
+
+---
+
+# 同批没写的其他站点
+
+- **xidol.net / all4jp.com**：都是 WordPress，接口也开着，但正文里只有一张封面图加网盘链接
+  （all4jp 那篇正文里就一个 filejoker 链接）。这是资源下载站，不是图集站，做成源只能看到一张图。
+- **coserslove.com**：Astro 静态站，列表页能拿到 `/album/<uuid>` 链接，但**详情页直接 403**
+  （带 Referer 也一样），Cloudflare 挡着，摸不到图集的 DOM。
+- **91tutu.cc**：Astro，首页反而不给 `/posts`（404），`/tags/` 页面上没有可解析的标签或详情链接，
+  列表入口还没找到。
+- **usti.uuss.uk**：返回 3KB 的 `Connecting...` 页，纯中转/JS 加载，拿不到内容。
+- **lovecutes.com / yeshex.com / xchina001.online / twihub.link / bunnyxxx.com**：都是自建站或 JS 站，
+  没有 WordPress 接口，得逐个逆向，不是顺手能加的。
+

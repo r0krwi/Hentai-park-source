@@ -121,6 +121,16 @@
       "category": "gallery",
       "file": "hotgirl.js",
       "description": "亚洲写真与 Coser 图集，日本/中国/韩国/Cosplay/秀人分类"
+    },
+    {
+      "key": "mmrgb",
+      "name": "MMRGB 魅色",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "mmrgb.js",
+      "description": "Discuz 论坛图集，秀人网/美媛馆/波萝社/魅妍社等版块"
     }
   ]
 }
