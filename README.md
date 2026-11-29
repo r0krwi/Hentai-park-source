@@ -220,3 +220,36 @@ slug：列表接口同时给 slug 和 id，从链接进来走 `?slug=` 查询，
 三个站都验证过：`node test-three.mjs` 全过（列表、翻页、各分类、详情、章节、图片是原图、链接解析）。
 16K 的热榜第一版写错了解析（热榜用了另一套卡片），测试直接挂了，补了第二套解析才过。
 
+---
+
+# AAG Fans / Nongmo.Zone / HotGirl.asia
+
+三个图集站，情况各不相同。
+
+**AAG Fans（aagfans.net）**：WordPress 接口站，栏目是图集/模特/韩国/工作室/付费。图片走 Jetpack 的
+`i0.wp.com` 代理，地址带 `?resize=1020,1530&ssl=1`，去掉查询串就是原图（实测 162KB → 325KB），
+所以取图时统一剥掉 resize 参数。
+
+**Nongmo.Zone（ilovexs.com）**：自建站，服务端渲染，直接解析 HTML。列表是
+`a.album-card-link[href^="/post_id/"]`，详情页图集是 `a.image-link.glightbox > img.gallery-image`
+（实测一篇 75 张），图托管在 `reiobox.top`。搜索实测是 `/search/?q=`，`/?search=` 那个只是首页。
+
+**HotGirl.asia**：这个站第一版写错了两处，都是测试跑出来才发现：
+1. 首页的「翻页」其实是 WP admin-ajax，`/page/2/` 返回的还是第 1 页内容（列表完全一样）。
+   改成列表走 `/wp-json/wp/v2/posts`（七万多篇、2946 页）；
+2. 接口返回的正文里没有图（只有一段介绍文字），所以详情页单独取 HTML，从 `.galeria_img`
+   里取图（图片在外部 `files.everiaclub.com`）。不能把页面上所有图都抓——上面的 `mli-thumb`
+   全是推荐列表的缩略图。
+
+三个都验证过：`node test-four.mjs` 全过。
+
+---
+
+# 三个没写的
+
+**nudecosplay.biz**：应用**自带**这个源（官方 `nudecosplay`，v0.0.7），在官方源列表里直接启用就行，
+不用再写一份。
+
+**galleryepic.com**：Next.js 站，接口 `/api/albums` 存在但返回 `{"success":false,"message":"Forbidden"}`，
+要 CSRF 或签名头，需要从真实浏览器的 Network 面板拿到请求头才能接；和 contentnetwork.net 同一个问题。
+

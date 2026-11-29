@@ -91,6 +91,36 @@
       "category": "gallery",
       "file": "sixteenk.js",
       "description": "图片资源库，最新与热榜两个入口（站点只有番号搜索，无文字搜索）"
+    },
+    {
+      "key": "aagfans",
+      "name": "AAG Fans",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "aagfans.js",
+      "description": "Coser 与写真图集，Gallery/Model/Korean/Studio 分类，图片取 Jetpack 原图"
+    },
+    {
+      "key": "ilovexs",
+      "name": "Nongmo.Zone",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "ilovexs.js",
+      "description": "Cosplay 与写真相册，分类浏览与关键词搜索"
+    },
+    {
+      "key": "hotgirl",
+      "name": "HotGirl.asia",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "hotgirl.js",
+      "description": "亚洲写真与 Coser 图集，日本/中国/韩国/Cosplay/秀人分类"
     }
   ]
 }
