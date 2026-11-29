@@ -65,3 +65,53 @@ node test.mjs       # 在线冒烟，会直连站点，注意别连着刷
 ```
 
 改了脚本之后：`node --check sources/hentaicosplay.js`，再 `sha256sum` 一个值备用。`index.json` 里没写 `sha256`——第三方仓库这个字段是可选的，写死了以后改脚本忘记更新反而装不上。想要完整性校验就自己加。
+
+---
+
+# 123AV（`123av.js`）
+
+`123av.com` 的 JAV 视频源，带账号。
+
+## 能力
+
+| 能力 | 说明 |
+| --- | --- |
+| 栏目 | 最新、热门、今日排行、本周排行、本月排行、无码 |
+| 搜索 | 关键词（`/en/search?keyword=`）；点详情里的类型/片商标签会走 `/en/genres/…`、`/en/makers/…` 精确翻页 |
+| 详情 | 标题、封面、发行日期、时长、观看数、类型/片商/标签，以及「其他版本」映射成 `variants` |
+| 播放 | 只实现 `webVideo`：站点给的是内嵌播放页，没有可验证的直链，交给应用内网页播放 |
+| 账号 | Cookie 方式登录，登录后 `interaction` 暴露原站收藏（favorite） |
+
+## 登录为什么是手动的
+
+站点的登录接口是 `POST /api/v1/auth/login`，字段 `{username, password, captcha}`。那个 `captcha` 是
+Cloudflare Turnstile，必须在浏览器里由人过一遍，脚本算不出来，所以没有走 `login(values)` 自动提交。
+
+现在的做法是 `type: 'cookies'` + `loginUrl`：应用内打开首页，你点右上角 **Log in** 登录，
+应用把登录后的 `session` Cookie 导入插件自己的 Cookie 罐。之后 `account.status()` 用
+`GET /api/v1/auth/me` 判断状态，收藏走 `/api/v1/follows/{follow,unfollow}`。
+
+注意两点：
+
+- `session` 的有效期只有 **2 小时**（`Max-Age=7200`），过期后要重新登录一次；
+- 收藏状态依赖登录，未登录时点收藏会提示「请先登录 123AV 账号」。
+
+## 播放为什么不做原生
+
+详情页里的播放器是 `<iframe src="https://sadie-shop.site/e/xxxx?poster=…">`。那个页面再请求
+`/stream?id=xxxx` 换出真正的 m3u8，地址形如
+`https://87nd.layla-store.site/…/video.m3u8`。
+
+实测这个 m3u8 不带 `Referer: https://sadie-shop.site/` 会直接 403，而播放主机名按作品轮换。
+走原生播放就得把 `sadie-shop.site` 写进 `media.referrerDomains`，站点一换播放器域名就静默失效；
+所以用 `webVideo`，让播放页在应用内自己带 Referer 去取，域名变了也不影响。
+
+## 验证到哪一步
+
+在线实测（不是回放）：列表 12 条/页、翻页、热门、无码、关键词搜索、类型筛选、片商筛选、
+详情元数据、播放页地址、未登录状态、未登录收藏被拒、链接解析——`node test-av.mjs` 19 项全过。
+
+**没验证到的**：真正登录进去之后的收藏读写。要验证得有账号，还得在应用内浏览器里过一次 Turnstile，
+这一步只能你自己走。接口字段是照着站点自己的前端脚本（`/assets/t4/dist/app-dev-*.js`）抄的，
+请求形状和它一致。
+

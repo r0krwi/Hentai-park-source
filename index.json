@@ -1,5 +1,5 @@
 {
-  "name": "Hentai Cosplay 源",
+  "name": "my-park-sources",
   "apiVersion": 2,
   "sources": [
     {
@@ -11,6 +11,16 @@
       "category": "gallery",
       "file": "hentaicosplay.js",
       "description": "Coser 写真图集与视频，支持最新图集、最新视频、关键词与标签筛选"
+    },
+    {
+      "key": "av123",
+      "name": "123AV",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "video",
+      "category": "jav",
+      "file": "123av.js",
+      "description": "JAV 视频库，最新/热门/排行/无码与关键词搜索，可登录同步原站收藏"
     }
   ]
 }
