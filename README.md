@@ -115,3 +115,32 @@ Cloudflare Turnstile，必须在浏览器里由人过一遍，脚本算不出来
 这一步只能你自己走。接口字段是照着站点自己的前端脚本（`/assets/t4/dist/app-dev-*.js`）抄的，
 请求形状和它一致。
 
+---
+
+# ASMROGER（`asmroger.js`）
+
+`asmroger.com` 的 R18 ASMR 源。WordPress 站，数据全走 `/wp-json/wp/v2`，所以列表、搜索、
+详情都是 JSON，不用猜主题的 DOM。
+
+## 能力
+
+| 能力 | 说明 |
+| --- | --- |
+| 栏目 | 最新、NSFW、真人 ASMR、VTuber ASMR、求片（对应站点的 4/5/6/29 分类） |
+| 搜索 | 关键词走 `?search=`；点详情里的分类/标签会转成 `?categories=` / `?tags=` 精确查 |
+| 详情 | 标题、封面（featuredmedia，缺失退回正文首图）、日期、摘要、分类与标签 |
+| 播放 | `webVideo`：正文里的播放器是内嵌页，正文还带一个线路下拉，最多三四个线路，每个映射成一集 |
+
+## 播放
+
+每篇正文里是一个 `<iframe src="player.abyssplayer.com/…">`，外加「Select a server」下拉，
+里面还有 firestream、playmate 两个备用线路。这些播放器都要自己再去换流地址，拿不到可直接验证的
+m3u8，所以走应用内网页播放；`chapters` 就是那几个线路，切线路等于换播放页。
+
+## 验证到哪一步
+
+在线实测 `node test-roger.mjs` 20 项全过：五个栏目、翻页、关键词搜索、详情元数据、标签分组、
+线路列表、切换线路拿到不同地址、链接解析、非法 id 拒绝。
+
+**没验证到的**：播放页真正能不能在应用内播起来（播放器域名会变，且带广告跳转，只能在设备上看）。
+

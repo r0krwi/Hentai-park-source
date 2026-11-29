@@ -21,6 +21,16 @@
       "category": "jav",
       "file": "123av.js",
       "description": "JAV 视频库，最新/热门/排行/无码与关键词搜索，可登录同步原站收藏"
+    },
+    {
+      "key": "asmroger",
+      "name": "ASMROGER",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "video",
+      "category": "asmr",
+      "file": "asmroger.js",
+      "description": "R18 ASMR 音声与真人类影像，分类浏览、关键词搜索、多线路播放"
     }
   ]
 }
