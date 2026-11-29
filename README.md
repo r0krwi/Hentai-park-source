@@ -283,3 +283,27 @@ Discuz! X3.5 论坛，模板是定制过的（UI8 那套），所以不能用 Di
 - **lovecutes.com / yeshex.com / xchina001.online / twihub.link / bunnyxxx.com**：都是自建站或 JS 站，
   没有 WordPress 接口，得逐个逆向，不是顺手能加的。
 
+---
+
+# Everia.club / Buondua / Kiutaku
+
+**Everia.club**：WordPress 接口站，五万多篇，栏目是日本/中国/韩国/Cosplay。图源 `remu.airibox.top`，
+一篇最多九十多张。这个是最规矩的一个。
+
+**Buondua / Kiutaku**：两个站是同一套自建 CMS（generator 分别写 Buondua 和 Xiuren），结构几乎一样。
+
+- **分页是假的**：页面上那些 `First / Prev / 2 / 3` 按钮的 href 全是 `javascript:;`，
+  真正的翻页走 JS 无限滚动。所以这两个源只有首页那一页（20 条），`hasNext` 直接给 false，
+  不然应用会反复请求第 2 页拿到同一批，列表里全是重复项。站点也没有可用的分类或搜索接口
+  （buondua 的 `/tag/<slug>` 和 `/search` 都 404）。
+- **Buondua 的图集在 `div.article-fulltext` 里**，页面别处的 `.item-image` 是「热门/相关」推荐，
+  一起抓会把别人的封面混进来。
+- **Kiutaku 的图集没有容器标记**，图就是普通 `<img>`，靠 alt 认：图集图的 alt 形如
+  `"<标题> photo 1-3"`，侧栏和推荐位没有。图片实际托管在 `mitaku.net/wp-content/uploads`
+  ——同集团的图床，所以 mitaku 和 kiutaku 内容有重叠。
+
+验证：`node test-b2.mjs` 全过。
+
+**mitaku.net 没做**：它和 kiutaku 共用图床，但首页模板是另一套（Colormag 主题），
+图集容器还没定位到，我不想靠猜写。
+

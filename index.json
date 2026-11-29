@@ -131,6 +131,36 @@
       "category": "gallery",
       "file": "mmrgb.js",
       "description": "Discuz 论坛图集，秀人网/美媛馆/波萝社/魅妍社等版块"
+    },
+    {
+      "key": "everia",
+      "name": "Everia.club",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "everia.js",
+      "description": "Coser 与写真图集，日本/中国/韩国/Cosplay 分类，五万多篇"
+    },
+    {
+      "key": "buondua",
+      "name": "Buondua",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "buondua.js",
+      "description": "中日韩 Coser 与写真图集（站点无限滚动，只有首页一页）"
+    },
+    {
+      "key": "kiutaku",
+      "name": "Kiutaku",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "kiutaku.js",
+      "description": "Coser 图集（站点无限滚动，只有首页一页）"
     }
   ]
 }
