@@ -1,0 +1,10 @@
+# 这个仓库只放插件产物，不放开发环境
+node_modules/
+.hp-test/
+*.log
+
+# 编辑器 / 系统杂物
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

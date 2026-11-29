@@ -1,0 +1,67 @@
+# Hentai Cosplay 插件源
+
+给 [HentaiPark](https://github.com/drdon1234/Hentai-Park) 用的第三方站点插件，接的是
+`hentai-cosplay-xxx.com`（Coser 写真图集 + 少量视频）。
+
+```
+index.json           源仓库索引（应用读这个）
+hentaicosplay.js     插件本体
+README.md
+```
+
+两个文件都放仓库根目录，上传时不用建子目录。
+
+## 怎么装
+
+应用只接受一个**仓库地址**，也就是 `index.json` 的公网 HTTPS 地址。把上面两个文件按原样传上去，别改目录层级：
+
+1. 传到一个公开仓库（GitHub / Gitee）或任意静态托管（Cloudflare Pages、对象存储都行）；
+2. 拿到 `index.json` 的直链，例如
+   `https://raw.githubusercontent.com/<你>/<仓库>/main/index.json`；
+3. 应用里「我的 → 站点 → 添加站点」，填这个地址，列表里会出现 Hentai Cosplay，确认安装。
+
+要求脚本地址也必须是 HTTPS。用 GitHub Pages / raw 都可以；如果只是本机临时用，起一个 HTTPS 静态服务再填地址同样可行。
+
+想让它变成内置源，就得把 `hentaicosplay.js` 放进仓库的 `assets/sources/`，并在 `assets/sources/index.json` 里登记一条，然后自己重新编译。
+
+## 实现了什么
+
+| 能力 | 说明 |
+| --- | --- |
+| 栏目 | `最新图集`（`/search/images/`）、`最新视频`（`/search-video/`），默认进图集 |
+| 搜索 | 站内关键词搜索，走站点的 POST 表单 `/default/images/process-search/` |
+| 标签 | 详情页的标签会带上 `filters.tag`，点标签直接用 `/search/tag/<tag>/` 查，不走关键词模糊搜 |
+| 详情 | 标题、封面、日期、标签；图集给 `singleChapterId: 'images'` |
+| 阅读 | 图集按页取完 `#detail_list` 里的原图，一页最多 100 张，长图集跟着分页器一直走（上限 40 页） |
+| 播放 | 视频帖取 `<video><source>`，`videos-uploader.com` 的 m3u8 按 HLS 播 |
+| 分享链接 | `resolveContentLink` 能把 `/image/...`、`/video/...` 链接直接解析成作品 |
+
+作品 ID 用 `image/<slug>` 或 `video/<slug>`，粘作品地址或直接粘 slug 都能打开（粘 slug 时先试图集，404 再试视频）。
+
+## 几个跟站点结构绑在一起的实现细节
+
+- **翻页用游标，不拼地址。** 站点的分页位置不统一：图集列表翻页在 `/search/page/N/`，视频列表在 `/search-video/page/N/`，图集详情在 `/image/<slug>/page/N/`。所以插件解析页面分页器里「下一页」的链接，原样作为 `cursor` 回传，应用下次直接请求它。
+- **列表只取主列表。** `#main_contents` 里除了主结果，还嵌着「最近下载 / 热门作品 / 最近浏览」三个小列表；整页收集会把推荐混进搜索结果，所以只认第一个 `ul#entry_list`。
+- **标签页是另一种版式。** 没有 `#main_contents`，结果拆在多个 `#display_area_image > #image-list` 块里，取条目最多那块。
+- **封面走 CDN 子域。** `staticNN.hentai-cosplay-xxx.com` 都属于声明的域名，不需要单独开 `imageNetwork`；但加了 `imageHeaders.Referer`，防止 CDN 挑 referer。
+- **slug 最长到 255 字符。** 站点有些标题整句塞进 slug，长度限制写小了会静默丢条目——这条踩过。
+
+`minAppVersion` 写的是 `0.14.0`。如果你的应用版本更低，装的时候会被拒，把它改成你实际的版本号即可（脚本里 `version` 也要跟着改）。
+
+## 验证到哪一步
+
+- 用真实请求确认过：首页、`/search/images/`、`/search-video/`、`/search/tag/cosplay/`、`/search/keyword/hoshilily/`、图集详情（单页 36 张、多页 751 张）、视频详情、封面 CDN（早期一次 200 且是 `image/webp`）。
+- 用仓库自带的运行时（`tools/source-runner/host.mjs` + `assets/runtime/park_runtime.js`）跑了一套离线回放测试，29 项全过：manifest 注册、条目字段、游标翻页、POST 搜索、标签筛选、详情、章节取图、多页图集确实会请求 `/page/2/`、视频 HLS、链接解析、非法 id 拒绝。
+- **没验证到的**：最后一次想跑真机式在线方法测试时，站点开始对本机 IP 返回 `ECONNRESET`（像 Cloudflare 限流，前面连着抓了几十次页面），所以 `feed`/`search`/`detail` 的在线端到端没有一次跑完。等限流过去可以用 `dev` 目录里的 `test.mjs` 复跑。另外登录、年龄门、付费墙这类需要账号的路径没有涉及——站点目前不登录也能看。
+
+## 自测环境（不在发布产物里）
+
+`.hp-test/` 是本地搭的运行时骨架：`assets/runtime/park_runtime.js`、`assets/sources/`、`tools/source-runner/host.mjs`，外加 `linkedom`、`tough-cookie` 两个依赖。
+
+```bash
+cd .hp-test
+node replay.mjs     # 离线回放，不打网络，用 /tmp 里存的真实页面
+node test.mjs       # 在线冒烟，会直连站点，注意别连着刷
+```
+
+改了脚本之后：`node --check sources/hentaicosplay.js`，再 `sha256sum` 一个值备用。`index.json` 里没写 `sha256`——第三方仓库这个字段是可选的，写死了以后改脚本忘记更新反而装不上。想要完整性校验就自己加。
