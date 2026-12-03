@@ -12,6 +12,7 @@
   'use strict';
 
   const ORIGIN = 'https://hentai-cosplay-xxx.com';
+  const MEMBER = 'https://member.hentai-cosplay-xxx.com';
   const DOMAINS = ['hentai-cosplay-xxx.com'];
   const REFERER = ORIGIN + '/';
   const SEARCH_URL = ORIGIN + '/default/images/process-search/';
@@ -303,12 +304,25 @@
     };
   }
 
+
+  // 会员站在未登录时会把 /user-manager/ 重定向到 /user-manager/login/，用最终地址判断。
+  async function memberProbe(source) {
+    try {
+      const res = await source.http.get(MEMBER + '/user-manager/', { headers: { Referer: ORIGIN + '/' } });
+      const url = String(res.url || '');
+      if (res.status !== 200) return null;
+      return { loggedIn: !/\/user-manager\/login/.test(url) };
+    } catch (_) {
+      return null;
+    }
+  }
+
   // ── 注册 ─────────────────────────────────────────────────
 
   Park.register({
     key: 'hentaicosplay',
     name: 'Hentai Cosplay',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',
@@ -325,6 +339,23 @@
       { key: 'newImages', label: '最新图集' },
       { key: 'newVideos', label: '最新视频' },
     ],
+    account: {
+      type: 'cookies',
+      title: '站点账号',
+      hint: '在会员站登录页登录，登录后应用自动取得 Cookie',
+      loginUrl: 'https://member.hentai-cosplay-xxx.com/user-manager/login/',
+      cookieUrl: 'https://member.hentai-cosplay-xxx.com/',
+      async login() {
+        const state = await memberProbe(this);
+        if (!state || !state.loggedIn) throw Park.error('LOGIN_REQUIRED', '登录没有完成');
+        return { name: '' };
+      },
+      async logout() {},
+      async status() {
+        const state = await memberProbe(this);
+        return { loggedIn: !!(state && state.loggedIn), name: '', configured: true };
+      },
+    },
     linkPatterns: ['hentai-cosplay-xxx\\.com/((?:image|video)/' + SLUG + ')/?'],
     idPattern: '^((?:image|video)/' + SLUG + ')$',
     i18n: {

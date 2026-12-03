@@ -20,6 +20,34 @@
 
   const cache = new Map();
 
+  // 账号页未登录时是登录表单（含 password 输入框），据此判断。
+  async function accountProbe(source) {
+    try {
+      const res = await source.http.get(ORIGIN + '/account/', { headers: { Referer: ORIGIN + '/' } });
+      if (res.status !== 200) return null;
+      const body = String(res.body || '');
+      return { loggedIn: !/type="password"/i.test(body) };
+    } catch (_) {
+      return null;
+    }
+  }
+
+
+  // 账号：cookies 方式。WordPress 的 users/me 未登录时返回 401，登录后返回当前用户。
+  async function wpUser(source) {
+    try {
+      const res = await source.http.get(ORIGIN + '/wp-json/wp/v2/users/me', {
+        headers: { Accept: 'application/json', Referer: ORIGIN + '/' },
+      });
+      if (res.status === 200) {
+        const data = JSON.parse(res.body || '{}');
+        if (data && (data.slug || data.name)) return { name: String(data.name || data.slug || '') };
+      }
+    } catch (_) { /* 未登录或接口关闭都按未登录处理 */ }
+    return null;
+  }
+
+
   function siteUrl(value, base = ORIGIN + '/') {
     return Park.url.parse(value, base, DOMAINS);
   }
@@ -130,7 +158,7 @@
   Park.register({
     key: 'javgg',
     name: 'JAVGG',
-    version: '0.0.1',
+    version: '0.0.3',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'jav',
@@ -145,6 +173,25 @@
     feeds: [
       { key: 'latest', label: '最新' },
     ],
+    account: {
+      type: 'cookies',
+      title: 'JAVGG 账号',
+      hint: '在打开的页面里登录，登录后应用自动取得 Cookie',
+      loginUrl: 'https://javgg.net/account/?action=sign-in',
+      cookieUrl: 'https://javgg.net/',
+      async login() {
+        const state = await accountProbe(this);
+        if (!state || !state.loggedIn) throw Park.error('LOGIN_REQUIRED', '登录没有完成');
+        return { name: '' };
+      },
+      async logout() {
+        try { await this.http.get(ORIGIN + '/logout/', { headers: { Referer: ORIGIN + '/' } }); } catch (_) {}
+      },
+      async status() {
+        const state = await accountProbe(this);
+        return { loggedIn: !!(state && state.loggedIn), name: '', configured: true };
+      },
+    },
     linkPatterns: ['javgg\\.net/jav/([A-Za-z0-9_-]{2,80})/'],
     idPattern: '^([A-Za-z0-9_-]{2,80})$',
     i18n: {

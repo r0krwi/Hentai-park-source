@@ -18,6 +18,21 @@
 
   const cache = new Map();
 
+  // 未登录访问 wp-admin 会跳到 wp-login，用最终地址判断登录态；被 WAF 挡时返回 null（未知）。
+  async function wpProbe(source) {
+    try {
+      const res = await source.http.get(ORIGIN + '/wp-admin/profile.php', { headers: { Referer: ORIGIN + '/' } });
+      const url = String(res.url || '');
+      if (res.status !== 200) return null;
+      return /wp-login\.php/.test(url) ? { loggedIn: false } : { loggedIn: true, name: '' };
+    } catch (_) {
+      return null;
+    }
+  }
+
+
+
+
   function siteUrl(value, base = ORIGIN + '/') {
     return Park.url.parse(value, base, DOMAINS);
   }
@@ -120,7 +135,7 @@
   Park.register({
     key: 'femjoyhunter',
     name: 'Femjoy Hunter',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',
@@ -136,6 +151,25 @@
       { key: 'latest', label: '最新' },
       { key: 'popular', label: '热门' },
     ],
+    account: {
+      type: 'cookies',
+      title: '站点账号',
+      hint: '在打开的页面里登录，登录后应用会自动取得 Cookie；有的站要过验证码',
+      loginUrl: 'https://www.femjoyhunter.com/wp-login.php',
+      cookieUrl: 'https://www.femjoyhunter.com/',
+      async login() {
+        const state = await wpProbe(this);
+        if (!state || !state.loggedIn) throw Park.error('LOGIN_REQUIRED', '登录没有完成');
+        return { name: state.name };
+      },
+      async logout() {
+        try { await this.http.get(ORIGIN + '/wp-login.php?action=logout', { headers: { Referer: ORIGIN + '/' } }); } catch (_) {}
+      },
+      async status() {
+        const state = await wpProbe(this);
+        return { loggedIn: !!(state && state.loggedIn), name: state && state.name ? state.name : '', configured: true };
+      },
+    },
     linkPatterns: ['femjoyhunter\\.com/([a-z0-9-]{3,120})/'],
     idPattern: '^([a-z0-9-]{3,120})$',
     i18n: {

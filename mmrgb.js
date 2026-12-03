@@ -24,6 +24,19 @@
 
   const cache = new Map();
 
+  // Discuz：未登录访问个人资料页会提示需要先登录。
+  async function memberProbe(source) {
+    try {
+      const res = await source.http.get(ORIGIN + '/home.php?mod=space&do=profile', { headers: { Referer: ORIGIN + '/' } });
+      if (res.status !== 200) return null;
+      const body = String(res.body || '');
+      return { loggedIn: !/需要先登录|请先登录|您需要登录/.test(body) };
+    } catch (_) {
+      return null;
+    }
+  }
+
+
   function siteUrl(value, base = ORIGIN + '/') {
     return Park.url.parse(value, base, DOMAINS);
   }
@@ -142,7 +155,7 @@
   Park.register({
     key: 'mmrgb',
     name: 'MMRGB 魅色',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',
@@ -162,6 +175,25 @@
       { key: 'mfstar', label: '模范学院' },
       { key: 'uxing', label: '优星馆' },
     ],
+    account: {
+      type: 'cookies',
+      title: 'MMRGB 账号',
+      hint: '在论坛登录页登录，登录后应用自动取得 Cookie',
+      loginUrl: 'https://mmrgb.com/member.php?mod=logging&action=login',
+      cookieUrl: 'https://mmrgb.com/',
+      async login() {
+        const state = await memberProbe(this);
+        if (!state || !state.loggedIn) throw Park.error('LOGIN_REQUIRED', '登录没有完成');
+        return { name: '' };
+      },
+      async logout() {
+        try { await this.http.get(ORIGIN + '/member.php?mod=logging&action=logout&formhash=', { headers: { Referer: ORIGIN + '/' } }); } catch (_) {}
+      },
+      async status() {
+        const state = await memberProbe(this);
+        return { loggedIn: !!(state && state.loggedIn), name: '', configured: true };
+      },
+    },
     linkPatterns: ['mmrgb\\.com/thread-(\\d{1,10})-\\d+-\\d+\\.html'],
     idPattern: '^(\\d{1,10})$',
     i18n: {
