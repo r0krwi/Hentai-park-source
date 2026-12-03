@@ -221,7 +221,7 @@
   Park.register({
     key: 'cosplaytele2',
     name: 'CosplayTele',
-    version: '0.0.4',
+    version: '0.0.5',
     minAppVersion: '0.14.0',
     // 视频条目交给系统浏览器打开：应用内 WebView 拿不到 cossora 的流（浏览器里能播，
     // 应用里一直转圈），而播放页的媒体地址是 CryptoJS 混淆解出来的，插件里解不了。
@@ -355,7 +355,7 @@
       const wanted = String(episodeId == null ? '' : episodeId);
       const picked = episodes.find((episode) => episode.id === wanted) || episodes[0];
       const player = new URL(picked.url);
-      const wrapper = new URL(SHELL + '?src=' + encodeURIComponent(player.href));
+      const wrapper = new URL(SHELL + '?src=' + encodeURIComponent(player.href) + '&name=' + encodeURIComponent('CosplayTele'));
       return {
         url: wrapper.href,
         navigationDomains: [wrapper.hostname],

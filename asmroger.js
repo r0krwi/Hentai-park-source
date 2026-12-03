@@ -178,7 +178,7 @@
   Park.register({
     key: 'asmroger',
     name: 'ASMROGER',
-    version: '0.0.3',
+    version: '0.0.4',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'asmr',
@@ -303,7 +303,7 @@
       const wanted = String(episodeId == null ? '' : episodeId);
       const picked = episodes.find((episode) => episode.id === wanted) || episodes[0];
       const player = new URL(picked.url);
-      const wrapper = new URL(SHELL + '?src=' + encodeURIComponent(player.href));
+      const wrapper = new URL(SHELL + '?src=' + encodeURIComponent(player.href) + '&name=' + encodeURIComponent('ASMROGER'));
       const frames = [];
       for (const episode of episodes) {
         try {
