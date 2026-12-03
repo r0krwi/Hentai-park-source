@@ -13,6 +13,8 @@
   const API = ORIGIN + '/wp-json/wp/v2';
   const PER_PAGE = 24;
   const CACHE_TTL = 60000;
+  // GitHub Pages 上的播放器外壳页（只放一个 iframe，绕开播放页的顶层跳转）。
+  const SHELL = 'https://r0krwi.github.io/Hentai-park-source/player.html';
 
   // 站点自己的分类 id：类别 + 少量固定用途分类。
   const FEEDS = {
@@ -176,7 +178,7 @@
   Park.register({
     key: 'asmroger',
     name: 'ASMROGER',
-    version: '0.0.2',
+    version: '0.0.3',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'asmr',
@@ -293,12 +295,15 @@
       };
     },
 
-    // 播放页有防嵌入：顶层打开会跳到 abyss.to，所以给帖子页，
-    // 让播放器待在页面自己的 iframe 里（top != self，不触发跳转）。
+    // 播放页有防嵌入：顶层打开会跳到 abyss.to。仓库里的 player.html 把它套进 iframe，
+    // 于是 top != self，跳转判断不成立；用户也只看到播放器，不会看到整页 WP。
     async webVideo(id, episodeId) {
-      const { post, episodes } = await loadPost(this, id);
+      const { episodes } = await loadPost(this, id);
       if (!episodes.length) throw Park.error('UNSUPPORTED', '没有可播放的地址');
-      const page = post.link || (ORIGIN + '/?p=' + encodeURIComponent(String(id)));
+      const wanted = String(episodeId == null ? '' : episodeId);
+      const picked = episodes.find((episode) => episode.id === wanted) || episodes[0];
+      const player = new URL(picked.url);
+      const wrapper = new URL(SHELL + '?src=' + encodeURIComponent(player.href));
       const frames = [];
       for (const episode of episodes) {
         try {
@@ -306,10 +311,9 @@
           if (!frames.includes(host)) frames.push(host);
         } catch (_) { /* 地址无效的线路忽略 */ }
       }
-      const target = new URL(page);
       return {
-        url: target.href,
-        navigationDomains: [target.hostname],
+        url: wrapper.href,
+        navigationDomains: [wrapper.hostname],
         frameDomains: frames,
       };
     },
