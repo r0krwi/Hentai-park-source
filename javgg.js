@@ -158,7 +158,7 @@
   Park.register({
     key: 'javgg',
     name: 'JAVGG',
-    version: '0.0.3',
+    version: '0.0.4',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'jav',
@@ -175,21 +175,26 @@
     ],
     account: {
       type: 'cookies',
+      fields: [],
       title: 'JAVGG 账号',
       hint: '在打开的页面里登录，登录后应用自动取得 Cookie',
       loginUrl: 'https://javgg.net/account/?action=sign-in',
       cookieUrl: 'https://javgg.net/',
-      async login() {
+      async login(values) {
+        // 应用把网页登录时抓到的 Cookie 传进来，先写进本插件的罐子再验证。
+        const jar = values && typeof values === 'object' ? values : {};
+        if (Object.keys(jar).length) await this.cookies.set(ORIGIN, jar);
         const state = await accountProbe(this);
         if (!state || !state.loggedIn) throw Park.error('LOGIN_REQUIRED', '登录没有完成');
-        return { name: '' };
+        return { name: state.name || '' };
       },
       async logout() {
         try { await this.http.get(ORIGIN + '/logout/', { headers: { Referer: ORIGIN + '/' } }); } catch (_) {}
+        try { await this.cookies.clear(ORIGIN); } catch (_) {}
       },
       async status() {
         const state = await accountProbe(this);
-        return { loggedIn: !!(state && state.loggedIn), name: '', configured: true };
+        return { loggedIn: !!(state && state.loggedIn), name: state && state.name ? state.name : '', configured: true };
       },
     },
     linkPatterns: ['javgg\\.net/jav/([A-Za-z0-9_-]{2,80})/'],

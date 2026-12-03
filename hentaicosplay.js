@@ -322,7 +322,7 @@
   Park.register({
     key: 'hentaicosplay',
     name: 'Hentai Cosplay',
-    version: '0.0.2',
+    version: '0.0.3',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',
@@ -341,19 +341,25 @@
     ],
     account: {
       type: 'cookies',
+      fields: [],
       title: '站点账号',
       hint: '在会员站登录页登录，登录后应用自动取得 Cookie',
       loginUrl: 'https://member.hentai-cosplay-xxx.com/user-manager/login/',
       cookieUrl: 'https://member.hentai-cosplay-xxx.com/',
-      async login() {
+      async login(values) {
+        // 应用把网页登录时抓到的 Cookie 传进来，先写进本插件的罐子再验证。
+        const jar = values && typeof values === 'object' ? values : {};
+        if (Object.keys(jar).length) await this.cookies.set(MEMBER, jar);
         const state = await memberProbe(this);
         if (!state || !state.loggedIn) throw Park.error('LOGIN_REQUIRED', '登录没有完成');
-        return { name: '' };
+        return { name: state.name || '' };
       },
-      async logout() {},
+      async logout() {
+        try { await this.cookies.clear(MEMBER); } catch (_) {}
+      },
       async status() {
         const state = await memberProbe(this);
-        return { loggedIn: !!(state && state.loggedIn), name: '', configured: true };
+        return { loggedIn: !!(state && state.loggedIn), name: state && state.name ? state.name : '', configured: true };
       },
     },
     linkPatterns: ['hentai-cosplay-xxx\\.com/((?:image|video)/' + SLUG + ')/?'],

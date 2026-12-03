@@ -155,7 +155,7 @@
   Park.register({
     key: 'mmrgb',
     name: 'MMRGB 魅色',
-    version: '0.0.2',
+    version: '0.0.3',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',
@@ -177,21 +177,25 @@
     ],
     account: {
       type: 'cookies',
+      fields: [],
       title: 'MMRGB 账号',
       hint: '在论坛登录页登录，登录后应用自动取得 Cookie',
       loginUrl: 'https://mmrgb.com/member.php?mod=logging&action=login',
       cookieUrl: 'https://mmrgb.com/',
-      async login() {
+      async login(values) {
+        // 应用把网页登录时抓到的 Cookie 传进来，先写进本插件的罐子再验证。
+        const jar = values && typeof values === 'object' ? values : {};
+        if (Object.keys(jar).length) await this.cookies.set(ORIGIN, jar);
         const state = await memberProbe(this);
         if (!state || !state.loggedIn) throw Park.error('LOGIN_REQUIRED', '登录没有完成');
-        return { name: '' };
+        return { name: state.name || '' };
       },
       async logout() {
-        try { await this.http.get(ORIGIN + '/member.php?mod=logging&action=logout&formhash=', { headers: { Referer: ORIGIN + '/' } }); } catch (_) {}
+        try { await this.cookies.clear(ORIGIN); } catch (_) {}
       },
       async status() {
         const state = await memberProbe(this);
-        return { loggedIn: !!(state && state.loggedIn), name: '', configured: true };
+        return { loggedIn: !!(state && state.loggedIn), name: state && state.name ? state.name : '', configured: true };
       },
     },
     linkPatterns: ['mmrgb\\.com/thread-(\\d{1,10})-\\d+-\\d+\\.html'],

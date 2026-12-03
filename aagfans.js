@@ -193,7 +193,7 @@
   Park.register({
     key: 'aagfans',
     name: 'AAG Fans',
-    version: '0.0.2',
+    version: '0.0.3',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',
@@ -215,17 +215,22 @@
     ],
     account: {
       type: 'cookies',
+      fields: [],
       title: '站点账号',
-      hint: '在打开的页面里登录，登录后应用会自动取得 Cookie；有的站要过验证码',
+      hint: '在打开的页面里登录，登录后应用会自动取得 Cookie',
       loginUrl: 'https://aagfans.net/wp-login.php',
       cookieUrl: 'https://aagfans.net/',
-      async login() {
+      async login(values) {
+        // 应用把网页登录时抓到的 Cookie 传进来，先写进本插件的罐子再验证。
+        const jar = values && typeof values === 'object' ? values : {};
+        if (Object.keys(jar).length) await this.cookies.set(ORIGIN, jar);
         const state = await wpProbe(this);
         if (!state || !state.loggedIn) throw Park.error('LOGIN_REQUIRED', '登录没有完成');
-        return { name: state.name };
+        return { name: state.name || '' };
       },
       async logout() {
         try { await this.http.get(ORIGIN + '/wp-login.php?action=logout', { headers: { Referer: ORIGIN + '/' } }); } catch (_) {}
+        try { await this.cookies.clear(ORIGIN); } catch (_) {}
       },
       async status() {
         const state = await wpProbe(this);

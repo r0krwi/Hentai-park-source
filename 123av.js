@@ -303,7 +303,7 @@
   Park.register({
     key: 'av123',
     name: '123AV',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'jav',
@@ -327,12 +327,16 @@
     idPattern: '^(' + SLUG + ')$',
     account: {
       type: 'cookies',
+      fields: [],
       title: '123AV 账号',
       hint: '在打开的页面右上角点 Log in 登录（登录要过验证码，得手动完成），登录后会自动取到 session',
       loginUrl: BASE,
-      cookieUrl: BASE,
+      cookieUrl: ORIGIN + '/',
       requiredCookies: ['session'],
-      async login() {
+      async login(values) {
+        // 应用会把网页里抓到的 Cookie 传进来，先落进本插件的罐子再验证。
+        const jar = values && typeof values === 'object' ? values : {};
+        if (Object.keys(jar).length) await this.cookies.set(ORIGIN, jar);
         const user = await authMe(this);
         if (!user) throw Park.error('LOGIN_REQUIRED', '登录没有完成');
         return { name: String(user.username || user.name || '') };
@@ -344,6 +348,7 @@
             body: '{}',
           });
         } catch (_) { /* 退出失败也按已退出处理，避免卡在旧状态 */ }
+        try { await this.cookies.clear(ORIGIN); } catch (_) {}
       },
       async status() {
         const user = await authMe(this);
