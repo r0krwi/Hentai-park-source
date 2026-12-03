@@ -42,6 +42,7 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 | buondua | Buondua | comic | 中日韩 Coser 与写真 |
 | kiutaku | Kiutaku | comic | Coser 图集 |
 | sixteenknote | 16K 梗图库 | comic | 图片资源站，首页瀑布流 |
+| tutu91 | 91图图 | comic | 亚洲模特写真套图，在线看图 |
 | cosplaytele2 | CosplayTele | comic | Cosplay 图集，最新/热门/分类 |
 
 ## 实现说明
@@ -86,6 +87,10 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 扫描——数图片、找 iframe 这类操作只在详情页做。热门页是 Flatsome 主题的静态列表，走 `/hot/` 解析。
 站点把视频单独归在「Video Cosplay」分类，这类帖子有内嵌播放页，但媒体地址由页面脚本解出、
 没有直链，所以这个源不提供播放，只看图。
+
+**91图图**（tutu91）：Astro 静态站，列表 `/page/N/`，卡片链接指向 `/posts/<slug>/`，
+图集全部在 `image.91tutu.cc`。站点分类只有 R16/R17/R18 分级，没有题材分类；搜索是前端过滤，
+`/search/?q=` 不返回结果，所以只有「最新」一个栏目。
 
 ## 限制
 

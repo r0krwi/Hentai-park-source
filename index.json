@@ -181,6 +181,16 @@
       "category": "gallery",
       "file": "sixteenknote.js",
       "description": "图片资源站，首页瀑布流（站点只有番号搜索）"
+    },
+    {
+      "key": "tutu91",
+      "name": "91图图",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "tutu91.js",
+      "description": "亚洲模特与写真套图，在线看图，最新优先"
     }
   ]
 }
