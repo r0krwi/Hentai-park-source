@@ -171,6 +171,16 @@
       "category": "gallery",
       "file": "cosplaytele2.js",
       "description": "Cosplay 写真图集，最新在最前，含热门与分类"
+    },
+    {
+      "key": "sixteenknote",
+      "name": "16K 梗图库",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sixteenknote.js",
+      "description": "图片资源站，首页瀑布流（站点只有番号搜索）"
     }
   ]
 }

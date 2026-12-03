@@ -41,7 +41,8 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 | everia | Everia.club | comic | Coser 与写真 |
 | buondua | Buondua | comic | 中日韩 Coser 与写真 |
 | kiutaku | Kiutaku | comic | Coser 图集 |
-| cosplaytele2 | CosplayTele | comic | 图集兼视频，最新/视频/热门/分类 |
+| sixteenknote | 16K 梗图库 | comic | 图片资源站，首页瀑布流 |
+| cosplaytele2 | CosplayTele | comic | Cosplay 图集，最新/热门/分类 |
 
 ## 实现说明
 
