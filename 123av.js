@@ -273,9 +273,23 @@
 
   // ── 账号 ─────────────────────────────────────────────────
 
+  // 罐里有 session 才算可能登录；没有就直接说未登录，别让账号栏一直转。
+  async function hasSession(source) {
+    try {
+      const jar = await source.cookies.get(ORIGIN);
+      return !!(jar && jar.session);
+    } catch (_) {
+      return false;
+    }
+  }
+
   async function authMe(source) {
     try {
-      const res = await source.http.get(ORIGIN + '/api/v1/auth/me', { headers: API_HEADERS });
+      const res = await source.http.get(ORIGIN + '/api/v1/auth/me', {
+        headers: API_HEADERS,
+        mode: 'native',
+        timeout: 10000,
+      });
       const data = JSON.parse(res.body || '{}');
       const user = data && data.user;
       return user && typeof user === 'object' ? user : null;
@@ -303,7 +317,7 @@
   Park.register({
     key: 'av123',
     name: '123AV',
-    version: '0.0.2',
+    version: '0.0.3',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'jav',
@@ -351,6 +365,7 @@
         try { await this.cookies.clear(ORIGIN); } catch (_) {}
       },
       async status() {
+        if (!(await hasSession(this))) return { loggedIn: false, name: '', configured: true };
         const user = await authMe(this);
         return {
           loggedIn: !!user,

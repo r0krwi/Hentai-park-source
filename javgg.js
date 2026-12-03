@@ -21,9 +21,19 @@
   const cache = new Map();
 
   // 账号页未登录时是登录表单（含 password 输入框），据此判断。
+  // 没有 WordPress 登录 Cookie 就直接报未登录，省掉一次可能很慢的探测。
+  async function hasLoginCookie(source) {
+    try {
+      const jar = await source.cookies.get(ORIGIN);
+      return Object.keys(jar || {}).some((k) => k.indexOf('wordpress_logged_in') === 0);
+    } catch (_) {
+      return false;
+    }
+  }
+
   async function accountProbe(source) {
     try {
-      const res = await source.http.get(ORIGIN + '/account/', { headers: { Referer: ORIGIN + '/' } });
+      const res = await source.http.get(ORIGIN + '/account/', { headers: { Referer: ORIGIN + '/' }, mode: 'native', timeout: 12000 });
       if (res.status !== 200) return null;
       const body = String(res.body || '');
       return { loggedIn: !/type="password"/i.test(body) };
@@ -193,6 +203,7 @@
         try { await this.cookies.clear(ORIGIN); } catch (_) {}
       },
       async status() {
+        if (!(await hasLoginCookie(this))) return { loggedIn: false, name: '', configured: true };
         const state = await accountProbe(this);
         return { loggedIn: !!(state && state.loggedIn), name: state && state.name ? state.name : '', configured: true };
       },

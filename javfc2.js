@@ -107,6 +107,13 @@
   // 这个站的「登录」其实是有没有拿到 Cloudflare 的 cf_clearance：
   // 用一次原生请求探首页，200 且不是挑战页就说明验证已过。
   async function cleared(source) {
+    // 没有 cf_clearance 一定没通过，先看罐子，省掉一次几秒的探测。
+    try {
+      const jar = await source.cookies.get(ORIGIN);
+      if (!jar || !jar.cf_clearance) return false;
+    } catch (_) {
+      return false;
+    }
     try {
       const res = await source.http.get(ORIGIN + '/home/vids.html', {
         mode: 'native',
@@ -174,7 +181,7 @@
   Park.register({
     key: 'javfc2',
     name: 'JAVFC2',
-    version: '0.0.3',
+    version: '0.0.4',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'jav',

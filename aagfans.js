@@ -28,9 +28,19 @@
   const cache = new Map();
 
   // 未登录访问 wp-admin 会跳到 wp-login，用最终地址判断登录态；被 WAF 挡时返回 null（未知）。
+  // 没有 WordPress 登录 Cookie 就直接报未登录，省掉一次可能很慢的探测。
+  async function hasLoginCookie(source) {
+    try {
+      const jar = await source.cookies.get(ORIGIN);
+      return Object.keys(jar || {}).some((k) => k.indexOf('wordpress_logged_in') === 0);
+    } catch (_) {
+      return false;
+    }
+  }
+
   async function wpProbe(source) {
     try {
-      const res = await source.http.get(ORIGIN + '/wp-admin/profile.php', { headers: { Referer: ORIGIN + '/' } });
+      const res = await source.http.get(ORIGIN + '/wp-admin/profile.php', { headers: { Referer: ORIGIN + '/' }, mode: 'native', timeout: 12000 });
       const url = String(res.url || '');
       if (res.status !== 200) return null;
       return /wp-login\.php/.test(url) ? { loggedIn: false } : { loggedIn: true, name: '' };
@@ -233,6 +243,7 @@
         try { await this.cookies.clear(ORIGIN); } catch (_) {}
       },
       async status() {
+        if (!(await hasLoginCookie(this))) return { loggedIn: false, name: '', configured: true };
         const state = await wpProbe(this);
         return { loggedIn: !!(state && state.loggedIn), name: state && state.name ? state.name : '', configured: true };
       },
