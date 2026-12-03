@@ -165,12 +165,12 @@
     {
       "key": "cosplaytele2",
       "name": "CosplayTele",
-      "version": "0.0.3",
+      "version": "0.0.4",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
       "file": "cosplaytele2.js",
-      "description": "Cosplay 写真图集与视频，最新在最前；视频交由系统浏览器播放"
+      "description": "Cosplay 写真图集与视频，最新在最前；视频经外壳页加载播放器"
     }
   ]
 }

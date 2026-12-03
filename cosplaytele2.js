@@ -17,6 +17,8 @@
   const PER_PAGE = 24;
   const CACHE_TTL = 60000;
   const VIDEO_CATEGORY = 850;
+  // GitHub Pages 上的外壳页，只放一个 iframe。
+  const SHELL = 'https://r0krwi.github.io/Hentai-park-source/player.html';
 
   const FEEDS = {
     latest: { source: 'api' },
@@ -219,7 +221,7 @@
   Park.register({
     key: 'cosplaytele2',
     name: 'CosplayTele',
-    version: '0.0.3',
+    version: '0.0.4',
     minAppVersion: '0.14.0',
     // 视频条目交给系统浏览器打开：应用内 WebView 拿不到 cossora 的流（浏览器里能播，
     // 应用里一直转圈），而播放页的媒体地址是 CryptoJS 混淆解出来的，插件里解不了。
@@ -341,6 +343,23 @@
           ? episodes.map((episode) => ({ id: episode.id, title: episode.title }))
           : null,
         ...(episodes.length === 1 ? { singleChapterId: episodes[0].id } : {}),
+      };
+    },
+
+    // 播放页放进仓库的 player.html 外壳里：应用会往顶层文档注入 Cloudflare 校验脚本，
+    // 而这个播放器是混淆过的、带反调试检测，注入很容易把它搞崩（表现是一直转圈）。
+    // 套进 iframe 后注入只落在外壳页，播放器在自己的文档里跑。
+    async webVideo(id, episodeId) {
+      const { episodes } = await loadPost(this, id);
+      if (!episodes.length) throw Park.error('UNSUPPORTED', '没有可播放的地址');
+      const wanted = String(episodeId == null ? '' : episodeId);
+      const picked = episodes.find((episode) => episode.id === wanted) || episodes[0];
+      const player = new URL(picked.url);
+      const wrapper = new URL(SHELL + '?src=' + encodeURIComponent(player.href));
+      return {
+        url: wrapper.href,
+        navigationDomains: [wrapper.hostname],
+        frameDomains: [player.hostname],
       };
     },
 
