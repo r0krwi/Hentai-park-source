@@ -219,9 +219,11 @@
   Park.register({
     key: 'cosplaytele2',
     name: 'CosplayTele',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
-    type: 'comic',
+    // 应用里 usesWebVideo = 源类型可播 && 无 videos() && 有 webVideo()，
+    // 所以带网页播放的源必须标 video；图集条目靠 mediaKind: 'comic' 走阅读器。
+    type: 'video',
     category: 'gallery',
     color: '#E94F93',
     description: 'Cosplay 写真图集与视频，最新在最前，含视频、热门与分类',

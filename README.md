@@ -79,7 +79,12 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 
 **图集兼视频**（cosplaytele2）：站点的视频单独归在「Video Cosplay」分类（id 850），这类帖子
 正文里挂第三方内嵌播放页，同时也有图集，所以按帖子分别给 `mediaKind`。播放只实现 `webVideo`：
-播放页的媒体地址由页面里的 crypto-js 解出，HTML 中没有直链。栏目顺序按能否持续更新排，
+播放页的媒体地址由页面里的 crypto-js 解出，HTML 中没有直链。
+
+这个源的 `type` 是 `video` 而不是 `comic`，原因是应用的判定：
+`usesWebVideo = 源类型可播 && !can('videos') && can('webVideo')`，其中「可播」只看源类型。
+写成 `comic` 会让网页播放分支永远不成立，视频条目落到原生播放器上报不支持。
+图集条目不受影响，它们带 `mediaKind: 'comic'`，仍按阅读器打开。栏目顺序按能否持续更新排，
 最新在第一位，热门在第三位；热门页是 Flatsome 主题的静态列表，走 `/hot/` 解析而不是接口。
 
 ## 限制
