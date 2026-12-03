@@ -88,6 +88,22 @@
     return items;
   }
 
+  // Cloudflare 有时返回 200 + 挑战页，这种页面没有内容，必须换浏览器重新取。
+  function isChallenge(body) {
+    const html = String(body || '');
+    if (html.length > 4000) return false;
+    return /Just a moment|cf-challenge|challenge-platform|__cf_chl|Checking your browser|cf_chl_opt/i.test(html);
+  }
+
+  async function fetchPage(source, url) {
+    let html = await source.http.text(url, { mode: 'auto', headers: { Referer: ORIGIN + '/' } });
+    if (isChallenge(html)) {
+      html = await source.http.text(url, { mode: 'browser', headers: { Referer: ORIGIN + '/' } });
+    }
+    if (isChallenge(html)) throw Park.error('CLOUDFLARE', '站点需要人机验证，请在浏览器里打开一次');
+    return html;
+  }
+
   async function loadWatch(source, id) {
     const key = String(id == null ? '' : id).trim();
     if (!new RegExp('^' + SLUG + '$').test(key)) throw Park.error('NOT_FOUND', '作品编号无效');
@@ -96,7 +112,7 @@
 
     const target = siteUrl('/watch/' + key + '.html');
     if (!target) throw Park.error('NOT_FOUND', '作品编号无效');
-    const html = await source.http.text(target.href, { headers: { Referer: ORIGIN + '/' } });
+    const html = await fetchPage(source, target.href);
     const doc = Park.html.parse(html);
 
     // 媒体地址在 videojs 的 sources 配置里，取第一个 m3u8。
@@ -142,7 +158,7 @@
   Park.register({
     key: 'javfc2',
     name: 'JAVFC2',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'jav',
@@ -189,7 +205,7 @@
       const pageNo = pageNumber(request.page);
       const target = siteUrl(listPath(feed, pageNo));
       if (!target) throw Park.error('CONFIG', '内容不存在');
-      const html = await this.http.text(target.href, { headers: { Referer: ORIGIN + '/' } });
+      const html = await fetchPage(this, target.href);
       const items = itemsOf(Park.html.parse(html), target.href);
       return { items, page: pageNo, hasNext: feed.paged && items.length > 0 };
     },
@@ -207,7 +223,7 @@
         target = siteUrl(searchPath(keyword, pageNo));
       }
       if (!target) throw Park.error('CONFIG', '内容不存在');
-      const html = await this.http.text(target.href, { headers: { Referer: ORIGIN + '/' } });
+      const html = await fetchPage(this, target.href);
       const items = itemsOf(Park.html.parse(html), target.href);
       return { items, page: pageNo, hasNext: items.length > 0 };
     },
