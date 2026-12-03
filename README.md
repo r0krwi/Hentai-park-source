@@ -41,6 +41,7 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 | everia | Everia.club | comic | Coser 与写真 |
 | buondua | Buondua | comic | 中日韩 Coser 与写真 |
 | kiutaku | Kiutaku | comic | Coser 图集 |
+| cosplaytele2 | CosplayTele | comic | 图集兼视频，最新/视频/热门/分类 |
 
 ## 实现说明
 
@@ -73,11 +74,17 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
   `buondua` 的图集在 `.article-fulltext`，别处的 `.item-image` 是推荐位；
   `kiutaku` 的图没有容器标记，按 alt 里的 `photo N-M` 识别。
 
+**图集兼视频**（cosplaytele2）：站点的视频单独归在「Video Cosplay」分类（id 850），这类帖子
+正文里挂第三方内嵌播放页，同时也有图集，所以按帖子分别给 `mediaKind`。播放只实现 `webVideo`：
+播放页的媒体地址由页面里的 crypto-js 解出，HTML 中没有直链。栏目顺序按能否持续更新排，
+最新在第一位，热门在第三位；热门页是 Flatsome 主题的静态列表，走 `/hot/` 解析而不是接口。
+
 ## 限制
 
 - `av123`、`ASMROGER` 的播放交给应用内网页，不支持应用内下载。
 - `sixteenk`、`mmrgb`、`buondua`、`kiutaku` 没有搜索：站点本身不提供可用的文字搜索接口。
 - `buondua`、`kiutaku` 只有首页 20 条。
+- `cosplaytele2` 的视频在应用内网页播放，不支持下载；原站自有源 `cosplaytele` 只做图集，两者 key 不同，可并存。
 - 站点改版会导致解析失效，需要重新核对选择器。
 
 ## 更新

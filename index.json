@@ -161,6 +161,16 @@
       "category": "gallery",
       "file": "kiutaku.js",
       "description": "Coser 图集（站点无限滚动，只有首页一页）"
+    },
+    {
+      "key": "cosplaytele2",
+      "name": "CosplayTele",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "cosplaytele2.js",
+      "description": "Cosplay 写真图集与视频，最新在最前，含视频、热门与分类"
     }
   ]
 }
