@@ -18,6 +18,10 @@
 
   const FEEDS = {
     latest: { path: '/' },
+    fc2: { path: '/category/fc2/' },
+    onlyfans: { path: '/category/onlyfans/' },
+    myfans: { path: '/category/myfans/' },
+    twitter: { path: '/category/twitter/' },
   };
 
   const cache = new Map();
@@ -54,8 +58,10 @@
     return match ? match[1] : '';
   }
 
-  function listPath(pageNo) {
-    return pageNo > 1 ? '/page/' + pageNo + '/' : '/';
+  function listPath(base, pageNo) {
+    const root = base && base !== '/' ? base : '/';
+    if (pageNo <= 1) return root;
+    return root === '/' ? '/page/' + pageNo + '/' : root + 'page/' + pageNo + '/';
   }
 
   function itemsOf(doc, base) {
@@ -104,6 +110,16 @@
       episodes.push({ id: String(episodes.length + 1), title: '线路 ' + (episodes.length + 1), url });
     }
 
+    const tags = [];
+    const tagSeen = new Set();
+    for (const anchor of doc.querySelectorAll('a[href*="/category/"]')) {
+      const name = text(anchor);
+      const m = /\/category\/([a-z0-9-]+)\/?/.exec(anchor.getAttribute('href') || '');
+      if (!name || !m || tagSeen.has(m[1])) continue;
+      tagSeen.add(m[1]);
+      tags.push({ name, keyword: name, filters: { category: m[1] } });
+    }
+
     const og = doc.querySelector('meta[property="og:image"]');
     const title = text(doc.querySelector('h1')) ||
       text((doc.querySelector('meta[property="og:title"]') || { getAttribute: () => '' }).getAttribute('content')) ||
@@ -113,6 +129,7 @@
       title,
       cover: og ? publicUrl(og.getAttribute('content'), target.href) : '',
       episodes,
+      tags,
       url: target.href,
     };
     cache.set(key, { at: Date.now(), value });
@@ -122,7 +139,7 @@
   Park.register({
     key: 'pornavhd',
     name: 'PornAvhd',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'jav',
@@ -136,12 +153,18 @@
     defaultFeed: 'latest',
     feeds: [
       { key: 'latest', label: '最新' },
+      { key: 'fc2', label: 'FC2' },
+      { key: 'onlyfans', label: 'OnlyFans' },
+      { key: 'myfans', label: 'MyFans' },
+      { key: 'twitter', label: 'Twitter' },
     ],
     linkPatterns: ['pornavhd\\.com/(\\d{4}/\\d{2}/\\d{2}/[^/?#]{2,200})/'],
     idPattern: '^(\\d{4}/\\d{2}/\\d{2}/[^/?#]{2,200})$',
     i18n: {
       en: {
         '最新': 'Newest',
+        '分类': 'Category',
+        '该站点不支持关键词搜索': 'This site has no keyword search',
         '线路': 'Server',
         '作品编号无效': 'Invalid work id',
         '内容不存在': 'Not found',
@@ -150,6 +173,8 @@
       },
       'zh-Hant': {
         '最新': '最新',
+        '分类': '分類',
+        '该站点不支持关键词搜索': '本站不支援關鍵詞搜尋',
         '线路': '線路',
         '作品编号无效': '作品編號無效',
         '内容不存在': '內容不存在',
@@ -162,7 +187,19 @@
       const feed = FEEDS[key];
       if (!feed) throw Park.error('UNSUPPORTED', '作品编号无效');
       const pageNo = pageNumber(request.page);
-      const target = siteUrl(listPath(pageNo));
+      const target = siteUrl(listPath(feed.path, pageNo));
+      if (!target) throw Park.error('CONFIG', '内容不存在');
+      const html = await this.http.text(target.href, { headers: { Referer: ORIGIN + '/' } });
+      const items = itemsOf(Park.html.parse(html), target.href);
+      return { items, page: pageNo, hasNext: items.length > 0 };
+    },
+
+    async search(request = {}) {
+      const filters = request.filters && typeof request.filters === 'object' ? request.filters : {};
+      const category = filters.category ? String(filters.category) : '';
+      if (!category) throw Park.error('CONFIG', '该站点不支持关键词搜索');
+      const pageNo = pageNumber(request.page);
+      const target = siteUrl(listPath('/category/' + encodeURIComponent(category) + '/', pageNo));
       if (!target) throw Park.error('CONFIG', '内容不存在');
       const html = await this.http.text(target.href, { headers: { Referer: ORIGIN + '/' } });
       const items = itemsOf(Park.html.parse(html), target.href);
@@ -180,7 +217,7 @@
         mediaKind: 'video',
         category: 'jav',
         description: '',
-        tags: [],
+        tags: post.tags.length ? [{ namespace: 'category', label: '分类', tags: post.tags }] : [],
         chapters: post.episodes.length > 1
           ? post.episodes.map((episode) => ({ id: episode.id, title: episode.title }))
           : null,

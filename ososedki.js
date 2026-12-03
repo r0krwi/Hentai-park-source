@@ -16,6 +16,18 @@
 
   const FEEDS = {
     latest: { path: '/' },
+    asian: { path: '/category/asian' },
+    amateur: { path: '/category/amateur' },
+    cosplay: { path: '/category/cosplay' },
+    celebs: { path: '/category/celebs' },
+    erotic: { path: '/category/erotic' },
+    art: { path: '/category/art' },
+    fitness: { path: '/category/fitness' },
+    tattoo: { path: '/category/tattoo' },
+    thots: { path: '/category/thots' },
+    tiktok: { path: '/category/tiktok' },
+    dark: { path: '/category/dark' },
+    porno: { path: '/category/porno' },
   };
 
   const cache = new Map();
@@ -50,8 +62,10 @@
     return match ? match[1] : '';
   }
 
-  function listPath(pageNo) {
-    return pageNo > 1 ? '/?page=' + pageNo : '/';
+  function listPath(base, pageNo) {
+    const path = base && base !== '/' ? base : '/';
+    if (pageNo <= 1) return path;
+    return path + (path.includes('?') ? '&' : '?') + 'page=' + pageNo;
   }
 
   function itemsOf(doc, base) {
@@ -100,6 +114,16 @@
       images.push(url);
     }
 
+    const tags = [];
+    const tagSeen = new Set();
+    for (const anchor of doc.querySelectorAll('a[href^="/category/"]')) {
+      const name = text(anchor);
+      const m = /^\/category\/([a-z0-9-]+)\/?$/.exec(anchor.getAttribute('href') || '');
+      if (!name || !m || tagSeen.has(m[1])) continue;
+      tagSeen.add(m[1]);
+      tags.push({ name, keyword: name, filters: { category: m[1] } });
+    }
+
     const title = text(doc.querySelector('h1')) ||
       text(doc.querySelector('meta[property="og:title"]') || { getAttribute: () => '' }) ||
       key;
@@ -109,6 +133,7 @@
       title,
       cover: og ? publicUrl(og.getAttribute('content'), target.href) : (images[0] || ''),
       images,
+      tags,
       url: target.href,
     };
     cache.set(key, { at: Date.now(), value });
@@ -118,7 +143,7 @@
   Park.register({
     key: 'ososedki',
     name: 'Ososedki',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',
@@ -132,12 +157,36 @@
     defaultFeed: 'latest',
     feeds: [
       { key: 'latest', label: '最新' },
+      { key: 'asian', label: '亚洲' },
+      { key: 'amateur', label: '业余' },
+      { key: 'cosplay', label: 'Cosplay' },
+      { key: 'celebs', label: '名人' },
+      { key: 'erotic', label: '色气' },
+      { key: 'art', label: '艺术' },
+      { key: 'fitness', label: '健身' },
+      { key: 'tattoo', label: '纹身' },
+      { key: 'thots', label: '网红' },
+      { key: 'tiktok', label: 'TikTok' },
+      { key: 'dark', label: '暗黑' },
+      { key: 'porno', label: '成人' },
     ],
     linkPatterns: ['ososedki\\.com/photos/(' + SLUG + ')'],
     idPattern: '^(' + SLUG + ')$',
     i18n: {
       en: {
         '最新': 'Newest',
+        '亚洲': 'Asian',
+        '业余': 'Amateur',
+        '名人': 'Celebs',
+        '色气': 'Erotic',
+        '艺术': 'Art',
+        '健身': 'Fitness',
+        '纹身': 'Tattoo',
+        '网红': 'Thots',
+        '暗黑': 'Dark',
+        '成人': 'Porno',
+        '分类': 'Category',
+        '该站点不支持关键词搜索': 'This site has no keyword search',
         '作品编号无效': 'Invalid work id',
         '内容不存在': 'Not found',
         '没有找到图片': 'No images found',
@@ -145,6 +194,18 @@
       },
       'zh-Hant': {
         '最新': '最新',
+        '亚洲': '亞洲',
+        '业余': '業餘',
+        '名人': '名人',
+        '色气': '色氣',
+        '艺术': '藝術',
+        '健身': '健身',
+        '纹身': '紋身',
+        '网红': '網紅',
+        '暗黑': '暗黑',
+        '成人': '成人',
+        '分类': '分類',
+        '该站点不支持关键词搜索': '本站不支援關鍵詞搜尋',
         '作品编号无效': '作品編號無效',
         '内容不存在': '內容不存在',
         '没有找到图片': '找不到圖片',
@@ -156,7 +217,19 @@
       const feed = FEEDS[key];
       if (!feed) throw Park.error('UNSUPPORTED', '作品编号无效');
       const pageNo = pageNumber(request.page);
-      const target = siteUrl(listPath(pageNo));
+      const target = siteUrl(listPath(feed.path, pageNo));
+      if (!target) throw Park.error('CONFIG', '内容不存在');
+      const html = await this.http.text(target.href, { headers: { Referer: ORIGIN + '/' } });
+      const items = itemsOf(Park.html.parse(html), target.href);
+      return { items, page: pageNo, hasNext: items.length >= PER_PAGE };
+    },
+
+    async search(request = {}) {
+      const filters = request.filters && typeof request.filters === 'object' ? request.filters : {};
+      const category = filters.category ? String(filters.category) : '';
+      if (!category) throw Park.error('CONFIG', '该站点不支持关键词搜索');
+      const pageNo = pageNumber(request.page);
+      const target = siteUrl(listPath('/category/' + encodeURIComponent(category), pageNo));
       if (!target) throw Park.error('CONFIG', '内容不存在');
       const html = await this.http.text(target.href, { headers: { Referer: ORIGIN + '/' } });
       const items = itemsOf(Park.html.parse(html), target.href);
@@ -174,7 +247,7 @@
         mediaKind: 'comic',
         category: 'gallery',
         description: '',
-        tags: [],
+        tags: photo.tags.length ? [{ namespace: 'category', label: '分类', tags: photo.tags }] : [],
         ...(photo.images.length ? { pages: photo.images.length } : {}),
         chapters: null,
         singleChapterId: 'images',

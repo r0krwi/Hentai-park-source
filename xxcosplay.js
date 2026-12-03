@@ -94,6 +94,16 @@
       images.push(url);
     }
 
+    const tags = [];
+    const tagSeen = new Set();
+    for (const anchor of doc.querySelectorAll('a[href^="/artists/"]')) {
+      const name = text(anchor);
+      const m = /^\/artists\/([^/?#]{2,120})\/?$/.exec(anchor.getAttribute('href') || '');
+      if (!name || !m || tagSeen.has(m[1])) continue;
+      tagSeen.add(m[1]);
+      tags.push({ name, keyword: name, filters: { artist: m[1] } });
+    }
+
     const title = text(doc.querySelector('h1')) ||
       text(doc.querySelector('title')).replace(/\s*[-|｜].*$/, '') || key;
     const og = doc.querySelector('meta[property="og:image"]');
@@ -102,6 +112,7 @@
       title,
       cover: og ? publicUrl(og.getAttribute('content'), target.href) : (images[0] || ''),
       images,
+      tags,
       url: target.href,
     };
     cache.set(key, { at: Date.now(), value });
@@ -111,7 +122,7 @@
   Park.register({
     key: 'xxcosplay',
     name: 'XXCosplay',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',
@@ -131,6 +142,8 @@
     i18n: {
       en: {
         '最新': 'Newest',
+        '模特': 'Model',
+        '该站点不支持关键词搜索': 'This site has no keyword search',
         '作品编号无效': 'Invalid work id',
         '内容不存在': 'Not found',
         '没有找到图片': 'No images found',
@@ -138,6 +151,8 @@
       },
       'zh-Hant': {
         '最新': '最新',
+        '模特': '模特',
+        '该站点不支持关键词搜索': '本站不支援關鍵詞搜尋',
         '作品编号无效': '作品編號無效',
         '内容不存在': '內容不存在',
         '没有找到图片': '找不到圖片',
@@ -156,6 +171,19 @@
       return { items, page: pageNo, hasNext: items.length > 0 };
     },
 
+    async search(request = {}) {
+      const filters = request.filters && typeof request.filters === 'object' ? request.filters : {};
+      const artist = filters.artist ? String(filters.artist) : '';
+      if (!artist) throw Park.error('CONFIG', '该站点不支持关键词搜索');
+      const pageNo = pageNumber(request.page);
+      const base = '/artists/' + encodeURIComponent(artist);
+      const target = siteUrl(pageNo > 1 ? base + '?page=' + pageNo : base);
+      if (!target) throw Park.error('CONFIG', '内容不存在');
+      const html = await this.http.text(target.href, { headers: { Referer: ORIGIN + '/' } });
+      const items = itemsOf(Park.html.parse(html), target.href);
+      return { items, page: pageNo, hasNext: items.length > 0 };
+    },
+
     async detail(id) {
       const album = await loadAlbum(this, id);
       return {
@@ -167,7 +195,7 @@
         mediaKind: 'comic',
         category: 'gallery',
         description: '',
-        tags: [],
+        tags: album.tags.length ? [{ namespace: 'artist', label: '模特', tags: album.tags }] : [],
         ...(album.images.length ? { pages: album.images.length } : {}),
         chapters: null,
         singleChapterId: 'images',

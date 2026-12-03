@@ -15,6 +15,9 @@
 
   const FEEDS = {
     latest: { path: '/' },
+    r16: { path: '/category/R16/1/' },
+    r17: { path: '/category/R17/1/' },
+    r18: { path: '/category/R18/1/' },
   };
 
   const cache = new Map();
@@ -44,8 +47,10 @@
     return Number.isFinite(n) && n > 0 ? n : 1;
   }
 
-  function listPath(pageNo) {
-    return pageNo > 1 ? '/page/' + pageNo + '/' : '/';
+  function listPath(base, pageNo) {
+    if (!base || base === '/') return pageNo > 1 ? '/page/' + pageNo + '/' : '/';
+    // 分类路径形如 /category/R16/1/，翻页换最后那段
+    return pageNo > 1 ? base.replace(/\d+\/$/, pageNo + '/') : base;
   }
 
   function itemsOf(doc, base) {
@@ -112,7 +117,7 @@
   Park.register({
     key: 'tutu91',
     name: '91图图',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',
@@ -126,6 +131,9 @@
     defaultFeed: 'latest',
     feeds: [
       { key: 'latest', label: '最新' },
+      { key: 'r18', label: 'R18' },
+      { key: 'r17', label: 'R17' },
+      { key: 'r16', label: 'R16' },
     ],
     linkPatterns: ['91tutu\\.cc/posts/([^/?#]{2,200})/'],
     idPattern: '^([^/?#]{2,200})$',
@@ -150,7 +158,7 @@
       const feed = FEEDS[key];
       if (!feed) throw Park.error('UNSUPPORTED', '作品编号无效');
       const pageNo = pageNumber(request.page);
-      const target = siteUrl(listPath(pageNo));
+      const target = siteUrl(listPath(feed.path, pageNo));
       if (!target) throw Park.error('CONFIG', '内容不存在');
       const html = await this.http.text(target.href, { headers: { Referer: ORIGIN + '/' } });
       const items = itemsOf(Park.html.parse(html), target.href);

@@ -92,6 +92,11 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 站点把视频单独归在「Video Cosplay」分类，这类帖子有内嵌播放页，但媒体地址由页面脚本解出、
 没有直链，所以这个源不提供播放，只看图。
 
+**分类与标签**：`ososedki`（12 个分类栏目 + 详情分类标签 + 按分类筛）、`xxcosplay`（详情模特标签 +
+按模特筛）、`pornavhd`（FC2/OnlyFans/MyFans/Twitter 四个栏目 + 分类标签）、`tutu91`（R16/R17/R18
+三个分级栏目）。这四个站都没有关键词搜索，`?q=`/`?s=` 返回的是首页原样，所以点标签走的是分类页，
+直接输关键词会提示「该站点不支持关键词搜索」。
+
 **91图图**（tutu91）：Astro 静态站，列表 `/page/N/`，卡片链接指向 `/posts/<slug>/`，
 图集全部在 `image.91tutu.cc`。站点分类只有 R16/R17/R18 分级，没有题材分类；搜索是前端过滤，
 `/search/?q=` 不返回结果，所以只有「最新」一个栏目。
