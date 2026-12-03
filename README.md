@@ -78,27 +78,19 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
   `buondua` 的图集在 `.article-fulltext`，别处的 `.item-image` 是推荐位；
   `kiutaku` 的图没有容器标记，按 alt 里的 `photo N-M` 识别。
 
-**图集兼视频**（cosplaytele2）：站点的视频单独归在「Video Cosplay」分类（id 850），这类帖子
-正文里挂第三方内嵌播放页，同时也有图集，所以按帖子分别给 `mediaKind`。播放只实现 `webVideo`：
-播放页的媒体地址由页面里的 crypto-js 解出，HTML 中没有直链。
+**CosplayTele**（cosplaytele2）：WordPress 接口站，纯图集。栏目是最新、热门、以及站点分类
+（游戏角色、Nude、Ero、Anime、Video Cosplay）。
 
-视频条目的播放页放在 `player.html` 外壳里加载。直接顶层打开时播放器一直转圈，而同一页面在
-系统浏览器里能播；差别在于应用的网页播放页会往顶层文档注入一段 Cloudflare 校验脚本
-（`AT_DOCUMENT_START`），而这个播放器是混淆过、带反调试检测的，注入容易把它打断。
-套进 iframe 后注入只落在外壳页，播放器在自己的文档里运行。
-
-这个源的 `type` 是 `video` 而不是 `comic`，原因是应用的判定：
-`usesWebVideo = 源类型可播 && !can('videos') && can('webVideo')`，其中「可播」只看源类型。
-写成 `comic` 会让网页播放分支永远不成立，视频条目落到原生播放器上报不支持。
-图集条目不受影响，它们带 `mediaKind: 'comic'`，仍按阅读器打开。栏目顺序按能否持续更新排，
-最新在第一位，热门在第三位；热门页是 Flatsome 主题的静态列表，走 `/hot/` 解析而不是接口。
+列表请求用 `_fields` 裁掉正文：带正文一页 1MB、约 8 秒；裁掉后 145KB。列表里也不做任何 HTML
+扫描——数图片、找 iframe 这类操作只在详情页做。热门页是 Flatsome 主题的静态列表，走 `/hot/` 解析。
+站点把视频单独归在「Video Cosplay」分类，这类帖子有内嵌播放页，但媒体地址由页面脚本解出、
+没有直链，所以这个源不提供播放，只看图。
 
 ## 限制
 
 - `av123`、`ASMROGER` 的播放交给应用内网页，不支持应用内下载。
 - `sixteenk`、`mmrgb`、`buondua`、`kiutaku` 没有搜索：站点本身不提供可用的文字搜索接口。
 - `buondua`、`kiutaku` 只有首页 20 条。
-- `cosplaytele2` 的视频依赖 `player.html`，即仓库需要启用 Pages；原站自有源 `cosplaytele` 只做图集，两者 key 不同，可并存。
 - 站点改版会导致解析失效，需要重新核对选择器。
 
 ## 更新
