@@ -281,6 +281,16 @@
       "category": "gallery",
       "file": "femjoyhunter.js",
       "description": "欧美写真图集，最新与热门"
+    },
+    {
+      "key": "javfc2",
+      "name": "JAVFC2",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "video",
+      "category": "jav",
+      "file": "javfc2.js",
+      "description": "JAV FC2 视频，最新与排行，原生 HLS 播放"
     }
   ]
 }

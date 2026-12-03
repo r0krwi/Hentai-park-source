@@ -1,0 +1,252 @@
+/*
+ * JAVFC2 (javfc2.xyz)
+ * - 站点有 Cloudflare 挑战，直连会 403；插件用 network.auto，应用侧会自动回退到内置浏览器取页面。
+ * - 列表：/home/vids.html，翻页 /home/vids/N.html；卡片 .latest-movie-img-container，
+ *   链接是 a.ico-play 指向 /watch/<slug>.html，缩略图在 img.javfc2vid.top。
+ * - 详情：/watch/<slug>.html，播放器是 videojs，媒体地址直接写在源码里：
+ *   sources: [ { src: 'https://love.javfc2.xyz/r2/xxx.m3u8', type: 'application/x-mpegURL' } ]
+ *   所以这个源可以原生播放（不用套外壳页）。实测该 m3u8 不带 Referer 就能取。
+ */
+(function () {
+  'use strict';
+
+  const ORIGIN = 'https://javfc2.xyz';
+  const DOMAINS = ['javfc2.xyz'];
+  const CACHE_TTL = 60000;
+  const SLUG = '[A-Za-z0-9_.-]{2,120}';
+
+  const FEEDS = {
+    latest: { path: '/home/vids.html', paged: true },
+    ranking: { path: '/home/ranking.html', paged: false },
+  };
+
+  const cache = new Map();
+
+  function siteUrl(value, base = ORIGIN + '/') {
+    return Park.url.parse(value, base, DOMAINS);
+  }
+
+  function publicUrl(value, base = ORIGIN + '/') {
+    try {
+      const raw = String(value == null ? '' : value).trim();
+      if (!raw || raw.startsWith('data:')) return '';
+      const u = new URL(raw, base);
+      const parsed = Park.url.parse(u.href, u.href, [u.hostname]);
+      return parsed ? parsed.href : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function text(node) {
+    return node ? Park.html.text(node).replace(/\s+/g, ' ').trim() : '';
+  }
+
+  function pageNumber(value) {
+    const n = Math.floor(Number(value));
+    return Number.isFinite(n) && n > 0 ? n : 1;
+  }
+
+  function slugOf(value, base) {
+    let path = String(value || '');
+    try { path = new URL(path, base).pathname; } catch (_) { /* 保持原样 */ }
+    const m = new RegExp('^/watch/(' + SLUG + ')\\.html$').exec(path);
+    return m ? m[1] : '';
+  }
+
+  function listPath(feed, pageNo) {
+    if (pageNo <= 1 || !feed.paged) return feed.path;
+    return feed.path.replace(/\.html$/, '/' + pageNo + '.html');
+  }
+
+  function searchPath(keyword, pageNo) {
+    const q = encodeURIComponent(keyword);
+    return pageNo > 1 ? '/search?q=' + q + '&page=' + pageNo : '/search?q=' + q;
+  }
+
+  // 列表、排行榜、搜索页共用同一套卡片模板。
+  function itemsOf(doc, base) {
+    const items = [];
+    const seen = new Set();
+    for (const card of doc.querySelectorAll('.latest-movie-img-container')) {
+      const link = card.querySelector('a[href*="/watch/"]');
+      if (!link) continue;
+      const id = slugOf(link.getAttribute('href'), base);
+      if (!id || seen.has(id)) continue;
+      const img = card.querySelector('img');
+      const title = (img ? (img.getAttribute('alt') || '') : '').trim() || text(link) || id;
+      seen.add(id);
+      items.push({
+        id,
+        title,
+        cover: img ? publicUrl(img.getAttribute('data-src') || img.getAttribute('src'), base) : '',
+        coverAspect: 0.707,
+        mediaKind: 'video',
+        category: 'jav',
+      });
+    }
+    return items;
+  }
+
+  async function loadWatch(source, id) {
+    const key = String(id == null ? '' : id).trim();
+    if (!new RegExp('^' + SLUG + '$').test(key)) throw Park.error('NOT_FOUND', '作品编号无效');
+    const hit = cache.get(key);
+    if (hit && Date.now() - hit.at < CACHE_TTL) return hit.value;
+
+    const target = siteUrl('/watch/' + key + '.html');
+    if (!target) throw Park.error('NOT_FOUND', '作品编号无效');
+    const html = await source.http.text(target.href, { headers: { Referer: ORIGIN + '/' } });
+    const doc = Park.html.parse(html);
+
+    // 媒体地址在 videojs 的 sources 配置里，取第一个 m3u8。
+    const media = [];
+    const seen = new Set();
+    const re = /https?:\/\/[^'"\s<>]+\.m3u8[^'"\s<>]*/g;
+    let match;
+    while ((match = re.exec(html))) {
+      const url = publicUrl(match[0], target.href);
+      if (!url || seen.has(url)) continue;
+      seen.add(url);
+      media.push(url);
+    }
+
+    const tags = [];
+    const tagSeen = new Set();
+    for (const anchor of doc.querySelectorAll('a[href*="/genre/"]')) {
+      const name = text(anchor);
+      const m = /\/genre\/([a-z0-9-]+)\.html/.exec(anchor.getAttribute('href') || '');
+      if (!name || !m || tagSeen.has(m[1])) continue;
+      tagSeen.add(m[1]);
+      tags.push({ name, keyword: name, filters: { genre: m[1] } });
+    }
+
+    const og = doc.querySelector('meta[property="og:image"]');
+    const poster = doc.querySelector('video[poster]');
+    const title = text(doc.querySelector('h1')) ||
+      text((doc.querySelector('meta[property="og:title"]') || { getAttribute: () => '' }).getAttribute('content')) ||
+      key;
+
+    const value = {
+      title,
+      cover: og ? publicUrl(og.getAttribute('content'), target.href)
+        : (poster ? publicUrl(poster.getAttribute('poster'), target.href) : ''),
+      media,
+      tags,
+      url: target.href,
+    };
+    cache.set(key, { at: Date.now(), value });
+    return value;
+  }
+
+  Park.register({
+    key: 'javfc2',
+    name: 'JAVFC2',
+    version: '0.0.1',
+    minAppVersion: '0.14.0',
+    type: 'video',
+    category: 'jav',
+    color: '#E91E63',
+    description: 'JAV FC2 视频，最新与排行，原生 HLS 播放',
+    homepage: ORIGIN,
+    domains: DOMAINS,
+    network: { mode: 'auto' },
+    imageHeaders: { Referer: ORIGIN + '/' },
+    browseLayout: 'grid',
+    defaultFeed: 'latest',
+    feeds: [
+      { key: 'latest', label: '最新' },
+      { key: 'ranking', label: '排行' },
+    ],
+    linkPatterns: ['javfc2\\.xyz/watch/(' + SLUG + ')\\.html'],
+    idPattern: '^(' + SLUG + ')$',
+    i18n: {
+      en: {
+        '最新': 'Newest',
+        '排行': 'Ranking',
+        '标签': 'Tags',
+        '作品编号无效': 'Invalid work id',
+        '内容不存在': 'Not found',
+        '没有可播放的地址': 'No playable source',
+        '请输入关键词': 'Enter a keyword',
+        '加载失败': 'Failed to load',
+      },
+      'zh-Hant': {
+        '最新': '最新',
+        '排行': '排行',
+        '标签': '標籤',
+        '作品编号无效': '作品編號無效',
+        '内容不存在': '內容不存在',
+        '没有可播放的地址': '沒有可播放的位址',
+        '请输入关键词': '請輸入關鍵詞',
+        '加载失败': '載入失敗',
+      },
+    },
+
+    async feed(key, request = {}) {
+      const feed = FEEDS[key];
+      if (!feed) throw Park.error('UNSUPPORTED', '作品编号无效');
+      const pageNo = pageNumber(request.page);
+      const target = siteUrl(listPath(feed, pageNo));
+      if (!target) throw Park.error('CONFIG', '内容不存在');
+      const html = await this.http.text(target.href, { headers: { Referer: ORIGIN + '/' } });
+      const items = itemsOf(Park.html.parse(html), target.href);
+      return { items, page: pageNo, hasNext: feed.paged && items.length > 0 };
+    },
+
+    async search(request = {}) {
+      const filters = request.filters && typeof request.filters === 'object' ? request.filters : {};
+      const genre = filters.genre ? String(filters.genre) : '';
+      const pageNo = pageNumber(request.page);
+      let target;
+      if (genre && !request.keyword) {
+        target = siteUrl('/genre/' + encodeURIComponent(genre) + '.html');
+      } else {
+        const keyword = String(request.keyword == null ? '' : request.keyword).trim();
+        if (!keyword) throw Park.error('CONFIG', '请输入关键词');
+        target = siteUrl(searchPath(keyword, pageNo));
+      }
+      if (!target) throw Park.error('CONFIG', '内容不存在');
+      const html = await this.http.text(target.href, { headers: { Referer: ORIGIN + '/' } });
+      const items = itemsOf(Park.html.parse(html), target.href);
+      return { items, page: pageNo, hasNext: items.length > 0 };
+    },
+
+    async detail(id) {
+      const watch = await loadWatch(this, id);
+      return {
+        id: String(id).trim(),
+        title: watch.title,
+        cover: watch.cover,
+        coverAspect: 0.707,
+        url: watch.url,
+        mediaKind: 'video',
+        category: 'jav',
+        description: '',
+        tags: watch.tags.length ? [{ namespace: 'genre', label: '标签', tags: watch.tags }] : [],
+        chapters: null,
+        singleChapterId: 'main',
+      };
+    },
+
+    // 站点的播放器就是 videojs + m3u8，直接给应用播。
+    async videos(id) {
+      const watch = await loadWatch(this, id);
+      if (!watch.media.length) throw Park.error('UNSUPPORTED', '没有可播放的地址');
+      return watch.media.map((url, index) => ({
+        url,
+        quality: index === 0 ? 1080 : 720,
+        label: index === 0 ? '1080P' : ('线路 ' + (index + 1)),
+        format: 'hls',
+        preferred: index === 0,
+      }));
+    },
+
+    resolveContentLink(value) {
+      const raw = String(value == null ? '' : value).trim();
+      const match = new RegExp('javfc2\\.xyz/watch/(' + SLUG + ')\\.html').exec(raw) ||
+        new RegExp('^(' + SLUG + ')$').exec(raw);
+      return match ? { type: 'work', id: match[1] } : null;
+    },
+  });
+})();
