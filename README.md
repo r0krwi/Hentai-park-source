@@ -46,6 +46,7 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 | fuligirl | 福利姬美图 | comic | 亚洲福利姬写真套图 |
 | xxcosplay | XXCosplay | comic | Cosplay 写真图集 |
 | ososedki | Ososedki | comic | 亚洲与欧美模特图集 |
+| pornavhd | PornAvhd | video | JAV 视频，播放走外壳页 |
 | cosplaytele2 | CosplayTele | comic | Cosplay 图集，最新/热门/分类 |
 
 ## 实现说明
@@ -94,6 +95,11 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 **91图图**（tutu91）：Astro 静态站，列表 `/page/N/`，卡片链接指向 `/posts/<slug>/`，
 图集全部在 `image.91tutu.cc`。站点分类只有 R16/R17/R18 分级，没有题材分类；搜索是前端过滤，
 `/search/?q=` 不返回结果，所以只有「最新」一个栏目。
+
+**PornAvhd**（pornavhd）：视频站，接口 403，列表与详情都解析 HTML。站点的播放页在
+`video.playerrecord.cfd`（JW Player）；实测抓到的 m3u8 不需要 Referer、CORS 全开，但地址按视频
+签发（`/file/<id>/<token>/<uuid>/master.m3u8`），无法从帖子页推导，所以走 `webVideo` + 外壳页。
+该站的 Cloudflare 只拦 Node 一类 TLS 指纹，应用侧请求会走浏览器回退。
 
 ## 限制
 
