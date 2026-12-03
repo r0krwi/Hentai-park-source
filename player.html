@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>player</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  iframe{display:block;width:100%;height:100%;border:0;background:#000}
+  .hint{color:#888;font:14px/1.6 system-ui,sans-serif;padding:24px;text-align:center}
+</style>
+</head>
+<body>
+<script>
+  // 只接受 https 地址，其余一律不加载。
+  var src = '';
+  try { src = new URLSearchParams(location.search).get('src') || ''; } catch (e) { src = ''; }
+  var ok = false;
+  try { ok = new URL(src).protocol === 'https:'; } catch (e) { ok = false; }
+  if (ok) {
+    var f = document.createElement('iframe');
+    f.src = src;
+    f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+    f.setAttribute('allowfullscreen', '');
+    f.setAttribute('scrolling', 'no');
+    document.body.appendChild(f);
+  } else {
+    var p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = '缺少有效的播放地址';
+    document.body.appendChild(p);
+  }
+</script>
+</body>
+</html>
