@@ -176,7 +176,7 @@
   Park.register({
     key: 'asmroger',
     name: 'ASMROGER',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'asmr',
@@ -293,16 +293,24 @@
       };
     },
 
+    // 播放页有防嵌入：顶层打开会跳到 abyss.to，所以给帖子页，
+    // 让播放器待在页面自己的 iframe 里（top != self，不触发跳转）。
     async webVideo(id, episodeId) {
-      const { episodes } = await loadPost(this, id);
+      const { post, episodes } = await loadPost(this, id);
       if (!episodes.length) throw Park.error('UNSUPPORTED', '没有可播放的地址');
-      const wanted = String(episodeId == null ? '' : episodeId);
-      const picked = episodes.find((episode) => episode.id === wanted) || episodes[0];
-      const target = new URL(picked.url);
+      const page = post.link || (ORIGIN + '/?p=' + encodeURIComponent(String(id)));
+      const frames = [];
+      for (const episode of episodes) {
+        try {
+          const host = new URL(episode.url).hostname;
+          if (!frames.includes(host)) frames.push(host);
+        } catch (_) { /* 地址无效的线路忽略 */ }
+      }
+      const target = new URL(page);
       return {
         url: target.href,
         navigationDomains: [target.hostname],
-        frameDomains: [],
+        frameDomains: frames,
       };
     },
 

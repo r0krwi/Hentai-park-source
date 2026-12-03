@@ -60,7 +60,10 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
   路径中的尺寸段换成 `s0` 取原图。
 - `123AV`：只实现 `webVideo`。详情页的播放器是第三方内嵌页，其 m3u8 需特定 Referer 且主机名按作品轮换。
   登录接口要 Cloudflare Turnstile，所以账号用 cookies 方式，在应用内浏览器手动登录后导入 session。
-- `ASMROGER`：正文的线路下拉映射成 `chapters`，切线路等于换播放页。
+- `ASMROGER`：正文的线路下拉映射成 `chapters`，切线路等于换播放页。`webVideo` 返回的是帖子页而不是
+  播放页——播放页有防嵌入判断，顶层打开会跳到 `abyss.to`，只有留在页面的 iframe 里才能播，
+  因此 `frameDomains` 里列了播放器的域名。站点给的三条线路只剩一条可用，另外两条一条地址本身残缺、
+  一条源站 SSL 报 525。
 
 **HTML 类**（hentaicosplay、sixteenk、ilovexs、mmrgb、buondua、kiutaku）：
 
