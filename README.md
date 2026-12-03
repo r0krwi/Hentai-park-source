@@ -50,6 +50,8 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 | javgg | JAVGG | video | JAV 视频，支持搜索，三条线路走外壳页 |
 | fourkhd | 4KHD | comic | 高清 Coser 与写真图集 |
 | cosplayrule34 | Cosplay Rule34 | comic | Cosplay 泄露图集，模特/角色标签 |
+| jjcos | JJCOS | comic | 日本写真与 Coser 图集 |
+| femjoyhunter | Femjoy Hunter | comic | 欧美写真图集 |
 | cosplaytele2 | CosplayTele | comic | Cosplay 图集，最新/热门/分类 |
 
 ## 实现说明
@@ -121,6 +123,12 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 封面写在 style 的 `background-image` 里，标题在图上的 `<a href="/post/…">`，模特与角色是
 `/model/…`、`/cosplay/…` 徽章，因此详情页的标签按模特和角色分组。该站对带查询参数的翻页会返回 403，
 可能是 WAF 按请求特征拦，应用侧走浏览器回退。
+
+**JJCOS**（jjcos）：卡片链接是绝对地址，ID 用 `/post/<标题>` 那段（带空格和日文），请求时整体编码；
+图集走 Jetpack 代理 `i1.wp.com`，去掉查询串取原图。
+
+**Femjoy Hunter**（femjoyhunter）：图集在 `.list-gallery` 的 `<a data-fancybox href>`，图源
+`cdn.femjoyhunter.com`，取 1200 那档。该站 `/page/N/` 返回的仍是第一页，翻页在前端做，所以只有首页。
 
 ## 限制
 

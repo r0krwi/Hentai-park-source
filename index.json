@@ -261,6 +261,26 @@
       "category": "gallery",
       "file": "cr34.js",
       "description": "Cosplay 与 OnlyFans 泄露图集，含模特与角色标签"
+    },
+    {
+      "key": "jjcos",
+      "name": "JJCOS",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "jjcos.js",
+      "description": "日本写真与 Coser 图集，最新优先"
+    },
+    {
+      "key": "femjoyhunter",
+      "name": "Femjoy Hunter",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "femjoyhunter.js",
+      "description": "欧美写真图集，最新与热门"
     }
   ]
 }
