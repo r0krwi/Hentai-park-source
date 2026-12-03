@@ -43,6 +43,8 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 | kiutaku | Kiutaku | comic | Coser 图集 |
 | sixteenknote | 16K 梗图库 | comic | 图片资源站，首页瀑布流 |
 | tutu91 | 91图图 | comic | 亚洲模特写真套图，在线看图 |
+| fuligirl | 福利姬美图 | comic | 亚洲福利姬写真套图 |
+| xxcosplay | XXCosplay | comic | Cosplay 写真图集 |
 | cosplaytele2 | CosplayTele | comic | Cosplay 图集，最新/热门/分类 |
 
 ## 实现说明

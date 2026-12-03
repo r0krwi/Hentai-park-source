@@ -191,6 +191,26 @@
       "category": "gallery",
       "file": "tutu91.js",
       "description": "亚洲模特与写真套图，在线看图，最新优先"
+    },
+    {
+      "key": "fuligirl",
+      "name": "福利姬美图",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "fuligirl.js",
+      "description": "亚洲福利姬写真套图，最新优先"
+    },
+    {
+      "key": "xxcosplay",
+      "name": "XXCosplay",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "xxcosplay.js",
+      "description": "Cosplay 写真图集，最新优先"
     }
   ]
 }
