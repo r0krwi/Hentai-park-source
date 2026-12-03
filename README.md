@@ -81,6 +81,11 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 正文里挂第三方内嵌播放页，同时也有图集，所以按帖子分别给 `mediaKind`。播放只实现 `webVideo`：
 播放页的媒体地址由页面里的 crypto-js 解出，HTML 中没有直链。
 
+视频条目不在应用内播放，点开会交给系统浏览器打开原站页面。原因：播放页的媒体地址由 CryptoJS
+在页面内解出，没有直链；应用内 WebView 里这个播放器一直转圈，而同一个页面在系统浏览器里能正常播。
+应用自身没有暴露 WebView 的 `thirdPartyCookiesEnabled`、`mixedContentMode` 之类设置，
+插件层无从调整，所以选了能用的那条路。
+
 这个源的 `type` 是 `video` 而不是 `comic`，原因是应用的判定：
 `usesWebVideo = 源类型可播 && !can('videos') && can('webVideo')`，其中「可播」只看源类型。
 写成 `comic` 会让网页播放分支永远不成立，视频条目落到原生播放器上报不支持。
@@ -92,7 +97,7 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 - `av123`、`ASMROGER` 的播放交给应用内网页，不支持应用内下载。
 - `sixteenk`、`mmrgb`、`buondua`、`kiutaku` 没有搜索：站点本身不提供可用的文字搜索接口。
 - `buondua`、`kiutaku` 只有首页 20 条。
-- `cosplaytele2` 的视频在应用内网页播放，不支持下载；原站自有源 `cosplaytele` 只做图集，两者 key 不同，可并存。
+- `cosplaytele2` 的视频交给系统浏览器，应用内不播；原站自有源 `cosplaytele` 只做图集，两者 key 不同，可并存。
 - 站点改版会导致解析失效，需要重新核对选择器。
 
 ## 更新

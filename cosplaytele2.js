@@ -4,8 +4,8 @@
  * - 站点把视频单独放在「Video Cosplay」分类（id 850），这类帖子正文里挂一个
  *   cossora.stream 的内嵌播放页，同时还有图集；所以一个源里既有图也有视频，
  *   按帖子分别给 mediaKind。
- * - 播放只实现 webVideo：播放页的媒体地址由 crypto-js 在客户端解出，页面里没有直链，
- *   硬扒等于跟着它换加密方式天天改。
+ * - 视频条目不实现播放：播放页的媒体地址由 crypto-js 在客户端解出，没有直链；
+ *   应用内 WebView 又播不动（同一页面在系统浏览器里能播），所以交给系统浏览器打开。
  * - 栏目顺序按「能持续更新」排：最新在最前，热门在第三位。
  */
 (function () {
@@ -219,10 +219,12 @@
   Park.register({
     key: 'cosplaytele2',
     name: 'CosplayTele',
-    version: '0.0.2',
+    version: '0.0.3',
     minAppVersion: '0.14.0',
-    // 应用里 usesWebVideo = 源类型可播 && 无 videos() && 有 webVideo()，
-    // 所以带网页播放的源必须标 video；图集条目靠 mediaKind: 'comic' 走阅读器。
+    // 视频条目交给系统浏览器打开：应用内 WebView 拿不到 cossora 的流（浏览器里能播，
+    // 应用里一直转圈），而播放页的媒体地址是 CryptoJS 混淆解出来的，插件里解不了。
+    // 应用判定 opensExternally = 源类型可播 && 无 videos() && 无 webVideo()，
+    // 所以这里保留 video 类型、不实现任何播放方法。图集条目照旧走阅读器。
     type: 'video',
     category: 'gallery',
     color: '#E94F93',
@@ -348,14 +350,6 @@
       return { pages: images.map((url) => ({ url })) };
     },
 
-    async webVideo(id, episodeId) {
-      const { episodes } = await loadPost(this, id);
-      if (!episodes.length) throw Park.error('UNSUPPORTED', '没有可播放的地址');
-      const wanted = String(episodeId == null ? '' : episodeId);
-      const picked = episodes.find((episode) => episode.id === wanted) || episodes[0];
-      const target = new URL(picked.url);
-      return { url: target.href, navigationDomains: [target.hostname], frameDomains: [] };
-    },
 
     async thumbnails(id) {
       const { images } = await loadPost(this, id);
