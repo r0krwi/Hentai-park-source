@@ -231,6 +231,16 @@
       "category": "jav",
       "file": "pornavhd.js",
       "description": "JAV 视频，最新优先；播放经外壳页加载 JW Player"
+    },
+    {
+      "key": "javgg",
+      "name": "JAVGG",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "video",
+      "category": "jav",
+      "file": "javgg.js",
+      "description": "JAV 视频，最新优先，支持关键词搜索；三条线路经外壳页加载"
     }
   ]
 }

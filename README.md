@@ -47,6 +47,7 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 | xxcosplay | XXCosplay | comic | Cosplay 写真图集 |
 | ososedki | Ososedki | comic | 亚洲与欧美模特图集 |
 | pornavhd | PornAvhd | video | JAV 视频，播放走外壳页 |
+| javgg | JAVGG | video | JAV 视频，支持搜索，三条线路走外壳页 |
 | cosplaytele2 | CosplayTele | comic | Cosplay 图集，最新/热门/分类 |
 
 ## 实现说明
@@ -105,6 +106,11 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 `video.playerrecord.cfd`（JW Player）；实测抓到的 m3u8 不需要 Referer、CORS 全开，但地址按视频
 签发（`/file/<id>/<token>/<uuid>/master.m3u8`），无法从帖子页推导，所以走 `webVideo` + 外壳页。
 该站的 Cloudflare 只拦 Node 一类 TLS 指纹，应用侧请求会走浏览器回退。
+
+**JAVGG**（javgg）：列表 `/page/N/`，条目是 `article.item.movies`；详情页挂三个播放线路
+（f4jav / earnvidjavgg / abjav），映射成 episodes 走外壳页。搜索结果页是另一套模板
+（`.result-item`），解析时两种都覆盖。该站对 Node 的 TLS 指纹返回 Cloudflare 挑战，验证用的是
+保存下来的真实页面回放。
 
 ## 限制
 
