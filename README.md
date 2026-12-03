@@ -48,6 +48,8 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 | ososedki | Ososedki | comic | 亚洲与欧美模特图集 |
 | pornavhd | PornAvhd | video | JAV 视频，播放走外壳页 |
 | javgg | JAVGG | video | JAV 视频，支持搜索，三条线路走外壳页 |
+| fourkhd | 4KHD | comic | 高清 Coser 与写真图集 |
+| cosplayrule34 | Cosplay Rule34 | comic | Cosplay 泄露图集，模特/角色标签 |
 | cosplaytele2 | CosplayTele | comic | Cosplay 图集，最新/热门/分类 |
 
 ## 实现说明
@@ -111,6 +113,14 @@ https://cdn.jsdelivr.net/gh/r0krwi/Hentai-park-source@main/index.json
 （f4jav / earnvidjavgg / abjav），映射成 episodes 走外壳页。搜索结果页是另一套模板
 （`.result-item`），解析时两种都覆盖。该站对 Node 的 TLS 指纹返回 Cloudflare 挑战，验证用的是
 保存下来的真实页面回放。
+
+**4KHD**（fourkhd）：WordPress 接口站，`_fields` 裁掉正文，分类 cosplay/写真/裸露/杂项/热门。
+部分帖子没设特色图，封面退回 Yoast 的 `og_image`。
+
+**Cosplay Rule34**（cosplayrule34）：与 Ososedki 同模板，但卡片是 `div.grid-item`——用 `onclick` 跳转、
+封面写在 style 的 `background-image` 里，标题在图上的 `<a href="/post/…">`，模特与角色是
+`/model/…`、`/cosplay/…` 徽章，因此详情页的标签按模特和角色分组。该站对带查询参数的翻页会返回 403，
+可能是 WAF 按请求特征拦，应用侧走浏览器回退。
 
 ## 限制
 

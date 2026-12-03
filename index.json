@@ -241,6 +241,26 @@
       "category": "jav",
       "file": "javgg.js",
       "description": "JAV 视频，最新优先，支持关键词搜索；三条线路经外壳页加载"
+    },
+    {
+      "key": "fourkhd",
+      "name": "4KHD",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "fourkhd.js",
+      "description": "高清 Coser 与写真图集，最新优先，含 cosplay/写真/裸露等分类"
+    },
+    {
+      "key": "cosplayrule34",
+      "name": "Cosplay Rule34",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "cr34.js",
+      "description": "Cosplay 与 OnlyFans 泄露图集，含模特与角色标签"
     }
   ]
 }
