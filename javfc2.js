@@ -104,6 +104,22 @@
     return html;
   }
 
+  // 这个站的「登录」其实是有没有拿到 Cloudflare 的 cf_clearance：
+  // 用一次原生请求探首页，200 且不是挑战页就说明验证已过。
+  async function cleared(source) {
+    try {
+      const res = await source.http.get(ORIGIN + '/home/vids.html', {
+        mode: 'native',
+        timeout: 12000,
+        headers: { Referer: ORIGIN + '/' },
+      });
+      if (res.status !== 200) return false;
+      return !isChallenge(res.body);
+    } catch (_) {
+      return false;
+    }
+  }
+
   async function loadWatch(source, id) {
     const key = String(id == null ? '' : id).trim();
     if (!new RegExp('^' + SLUG + '$').test(key)) throw Park.error('NOT_FOUND', '作品编号无效');
@@ -158,7 +174,7 @@
   Park.register({
     key: 'javfc2',
     name: 'JAVFC2',
-    version: '0.0.2',
+    version: '0.0.3',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'jav',
@@ -174,6 +190,27 @@
       { key: 'latest', label: '最新' },
       { key: 'ranking', label: '排行' },
     ],
+    account: {
+      type: 'cookies',
+      fields: [],
+      title: '过 Cloudflare 验证',
+      hint: '这个站整站被 Cloudflare 挡着，直连拿不到页面。点「打开登录页」，在打开的页面里等验证自动通过（有时要点一下勾选框），看到正常的影片列表后返回并点完成。验证过的 Cookie 存下来后，列表和详情就会直接加载。',
+      loginUrl: 'https://javfc2.xyz/home/vids.html',
+      cookieUrl: 'https://javfc2.xyz/',
+      requiredCookies: ['cf_clearance'],
+      async login(values) {
+        const jar = values && typeof values === 'object' ? values : {};
+        if (Object.keys(jar).length) await this.cookies.set(ORIGIN, jar);
+        if (!(await cleared(this))) throw Park.error('LOGIN_REQUIRED', '验证还没通过');
+        return { name: '' };
+      },
+      async logout() {
+        try { await this.cookies.clear(ORIGIN); } catch (_) {}
+      },
+      async status() {
+        return { loggedIn: await cleared(this), name: '', configured: true };
+      },
+    },
     linkPatterns: ['javfc2\\.xyz/watch/(' + SLUG + ')\\.html'],
     idPattern: '^(' + SLUG + ')$',
     i18n: {
