@@ -123,7 +123,7 @@
       cover: coverOf(post),
       coverAspect: 9 / 16,
       mediaKind: 'video',
-      category: 'nsfw',
+      category: 'shortvideo',
     };
   }
 
@@ -166,10 +166,10 @@
   Park.register({
     key: 'xidofoo',
     name: 'x豆视频',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'video',
-    category: 'nsfw',
+    category: 'shortvideo',
     color: '#002FA7',
     description: 'Reddit 竖屏短视频，最新/热门/上升与多个频道，原生 MP4 播放',
     homepage: ORIGIN,
@@ -229,7 +229,7 @@
         coverAspect: 9 / 16,
         url: ORIGIN + '/' + item.id,
         mediaKind: 'video',
-        category: 'nsfw',
+        category: 'shortvideo',
         description: '',
         tags: [],
         duration: '',

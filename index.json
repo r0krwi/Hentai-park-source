@@ -275,10 +275,10 @@
     {
       "key": "xidofoo",
       "name": "x豆视频",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "minAppVersion": "0.14.0",
       "type": "video",
-      "category": "nsfw",
+      "category": "shortvideo",
       "file": "xidofoo.js",
       "description": "Reddit 竖屏短视频，最新/热门/上升与多频道，原生 MP4"
     },
