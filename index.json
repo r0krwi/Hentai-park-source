@@ -281,6 +281,16 @@
       "category": "jav",
       "file": "javfc2.js",
       "description": "JAV FC2 视频，最新与排行，原生 HLS 播放"
+    },
+    {
+      "key": "xidofoo",
+      "name": "x豆视频",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "video",
+      "category": "nsfw",
+      "file": "xidofoo.js",
+      "description": "Reddit 竖屏短视频，最新/热门/上升与多频道，原生 MP4"
     }
   ]
 }
