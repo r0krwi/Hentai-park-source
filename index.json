@@ -13,16 +13,6 @@
       "description": "Coser 写真图集与视频，支持最新图集、最新视频、关键词与标签筛选"
     },
     {
-      "key": "av123",
-      "name": "123AV",
-      "version": "0.0.4",
-      "minAppVersion": "0.14.0",
-      "type": "video",
-      "category": "jav",
-      "file": "123av.js",
-      "description": "JAV 视频库，最新/热门/排行/无码与关键词搜索，可登录同步原站收藏"
-    },
-    {
       "key": "asmroger",
       "name": "ASMROGER",
       "version": "0.0.4",
@@ -291,6 +281,16 @@
       "category": "nsfw",
       "file": "xidofoo.js",
       "description": "Reddit 竖屏短视频，最新/热门/上升与多频道，原生 MP4"
+    },
+    {
+      "key": "av123x",
+      "name": "123AV＋",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "video",
+      "category": "jav",
+      "file": "av123x.js",
+      "description": "JAV 视频，带账号登录、我的收藏与演员追踪，原生 HLS 播放"
     }
   ]
 }
