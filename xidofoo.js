@@ -12,7 +12,7 @@
 
   const ORIGIN = 'https://xido.foo';
   const GQL = ORIGIN + '/api/gql';
-  const DOMAINS = ['xido.foo'];
+  const DOMAINS = ['xido.foo', 'scrolller.com'];
   const CACHE_TTL = 60000;
   const PER_PAGE = 24;
 
@@ -166,7 +166,7 @@
   Park.register({
     key: 'xidofoo',
     name: 'x豆视频',
-    version: '0.0.2',
+    version: '0.0.3',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'shortvideo',
@@ -175,6 +175,12 @@
     homepage: ORIGIN,
     domains: DOMAINS,
     network: { mode: 'auto' },
+    // 短视频播放要求声明媒体权限：原画和缩略图都在 scrolller 的媒体主机上。
+    media: {
+      mode: 'native',
+      origin: 'https://zepto.scrolller.com',
+      domains: ['zepto.scrolller.com', 'images.scrolller.com', 'scrolller.com'],
+    },
     imageHeaders: { Referer: ORIGIN + '/' },
     browseLayout: 'grid',
     defaultFeed: 'latest',
