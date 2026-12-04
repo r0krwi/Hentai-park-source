@@ -15,6 +15,7 @@
   const BASE = ORIGIN + '/en';
   const DOMAINS = ['123av.com'];
   const REFERER = BASE;
+  const SHELL = 'https://r0krwi.github.io/Hentai-park-source/player.html';
   const API_HEADERS = { Accept: 'application/json', 'X-Locale': 'en' };
   const SLUG = '[A-Za-z0-9_-]{1,200}';
   const DETAIL_TTL = 60000;
@@ -199,11 +200,18 @@
 
   // 播放源写在 x-data="player(JSON.parse('…'), 1170797, 'slug', …)" 里。
   function playerSources(html) {
-    const match = /player\(JSON\.parse\('([^']*)'\),\s*(\d+)/.exec(html);
+    // x-data 里的 JSON 可能被单引号、双引号或 HTML 实体包着，几种都试。
+    const text = String(html || '').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    const match = /player\(JSON\.parse\((['"])([\s\S]*?)\1\),\s*(\d+)/.exec(text);
     if (!match) return { titleId: 0, episodes: [] };
     let list = [];
     try {
-      const raw = match[1].replace(/\\u0022/g, '"').replace(/\\\//g, '/');
+      const raw = match[2]
+        .replace(/\\u0022/g, '"')
+        .replace(/\\u0027/g, "'")
+        .replace(/\\u002[fF]/g, '/')
+        .replace(/\\u003[aA]/g, ':')
+        .replace(/\\\//g, '/');
       list = JSON.parse(raw);
     } catch (_) {
       list = [];
@@ -317,7 +325,7 @@
   Park.register({
     key: 'av123',
     name: '123AV',
-    version: '0.0.3',
+    version: '0.0.4',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'jav',
@@ -474,9 +482,28 @@
     async webVideo(id, episodeId) {
       const slug = String(id == null ? '' : id).trim();
       if (!new RegExp('^' + SLUG + '$').test(slug)) throw Park.error('NOT_FOUND', '作品编号无效');
-      const { html } = await loadTitle(this, slug);
-      const episodes = playerSources(html).episodes;
-      if (!episodes.length) throw Park.error('UNSUPPORTED', '没有可播放的地址');
+      const { html, target: page } = await loadTitle(this, slug);
+      let episodes = playerSources(html).episodes;
+      if (!episodes.length) {
+        // 播放器可能由页面 JS 注入，用浏览器渲染一次再找。
+        try {
+          const rendered = await this.http.text(page.href, {
+            mode: 'browser',
+            timeout: 25000,
+            headers: { Referer: REFERER },
+          });
+          episodes = playerSources(rendered).episodes;
+        } catch (_) { /* 渲染失败保持空 */ }
+      }
+      if (!episodes.length) {
+        // 还是没有线路，就把作品页本身交给外壳页，让站点自己的播放器跑。
+        const wrapper = new URL(SHELL + '?src=' + encodeURIComponent(page.href) + '&name=' + encodeURIComponent('123AV'));
+        return {
+          url: wrapper.href,
+          navigationDomains: [wrapper.hostname],
+          frameDomains: ['123av.com'],
+        };
+      }
       const wanted = String(episodeId == null ? '' : episodeId);
       const picked = episodes.find((episode) => String(episode.number) === wanted) || episodes[0];
       const target = new URL(picked.url);
@@ -490,7 +517,7 @@
     async interaction(id, request = {}) {
       const slug = String(id == null ? '' : id).trim();
       if (!new RegExp('^' + SLUG + '$').test(slug)) throw Park.error('NOT_FOUND', '作品编号无效');
-      const { html } = await loadTitle(this, slug);
+      const { html, target: page } = await loadTitle(this, slug);
       const titleId = playerSources(html).titleId;
       if (!titleId) throw Park.error('UNSUPPORTED', '作品编号无效');
 

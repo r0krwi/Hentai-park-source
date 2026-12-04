@@ -15,7 +15,7 @@
     {
       "key": "av123",
       "name": "123AV",
-      "version": "0.0.3",
+      "version": "0.0.4",
       "minAppVersion": "0.14.0",
       "type": "video",
       "category": "jav",
@@ -285,7 +285,7 @@
     {
       "key": "javfc2",
       "name": "JAVFC2",
-      "version": "0.0.4",
+      "version": "0.0.5",
       "minAppVersion": "0.14.0",
       "type": "video",
       "category": "jav",

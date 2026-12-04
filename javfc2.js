@@ -127,6 +127,25 @@
     }
   }
 
+  // 从页面里找 m3u8：先还原 JSON 转义，再按任意引号抓。
+  function mediaOf(html) {
+    const text = String(html || '')
+      .replace(/\\\//g, '/')
+      .replace(/\\u002[fF]/g, '/')
+      .replace(/\\u003[aA]/g, ':');
+    const urls = [];
+    const seen = new Set();
+    const re = /https?:\/\/[^"'\s<>\\]+\.m3u8[^"'\s<>\\]*/g;
+    let match;
+    while ((match = re.exec(text))) {
+      const url = publicUrl(match[0]);
+      if (!url || seen.has(url)) continue;
+      seen.add(url);
+      urls.push(url);
+    }
+    return urls;
+  }
+
   async function loadWatch(source, id) {
     const key = String(id == null ? '' : id).trim();
     if (!new RegExp('^' + SLUG + '$').test(key)) throw Park.error('NOT_FOUND', '作品编号无效');
@@ -138,16 +157,21 @@
     const html = await fetchPage(source, target.href);
     const doc = Park.html.parse(html);
 
-    // 媒体地址在 videojs 的 sources 配置里，取第一个 m3u8。
-    const media = [];
-    const seen = new Set();
-    const re = /https?:\/\/[^'"\s<>]+\.m3u8[^'"\s<>]*/g;
-    let match;
-    while ((match = re.exec(html))) {
-      const url = publicUrl(match[0], target.href);
-      if (!url || seen.has(url)) continue;
-      seen.add(url);
-      media.push(url);
+    let media = mediaOf(html);
+    // 现在的页面多半是 JS 插入播放器，原生 HTML 里没有 sources；
+    // 用浏览器重新渲染一次再找，往往就有了。
+    if (!media.length) {
+      try {
+        const rendered = await source.http.text(target.href, {
+          mode: 'browser',
+          timeout: 25000,
+          headers: { Referer: ORIGIN + '/' },
+        });
+        if (rendered && !isChallenge(rendered)) {
+          const again = mediaOf(rendered);
+          if (again.length) media = again;
+        }
+      } catch (_) { /* 渲染失败就用原生结果 */ }
     }
 
     const tags = [];
@@ -181,7 +205,7 @@
   Park.register({
     key: 'javfc2',
     name: 'JAVFC2',
-    version: '0.0.4',
+    version: '0.0.5',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'jav',
