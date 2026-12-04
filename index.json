@@ -103,16 +103,6 @@
       "description": "Coser 与写真图集，Gallery/Model/Korean/Studio 分类，图片取 Jetpack 原图"
     },
     {
-      "key": "ilovexs",
-      "name": "Nongmo.Zone",
-      "version": "0.0.1",
-      "minAppVersion": "0.14.0",
-      "type": "comic",
-      "category": "gallery",
-      "file": "ilovexs.js",
-      "description": "Cosplay 与写真相册，分类浏览与关键词搜索"
-    },
-    {
       "key": "hotgirl",
       "name": "HotGirl.asia",
       "version": "0.0.4",
