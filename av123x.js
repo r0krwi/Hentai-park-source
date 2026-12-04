@@ -9,7 +9,7 @@ Park.register({
     "ru": {"JAV 视频，支持推荐、热门、搜索与 HLS 播放": "Видео JAV с рекомендациями, популярными списками, поиском и воспроизведением HLS", "推荐列表暂不可用": "Рекомендации временно недоступны", "推荐配置暂不可用": "Настройки рекомендаций временно недоступны", "播放线路暂不可用": "Воспроизведение временно недоступно", "请刷新推荐列表后重试": "Обновите рекомендации и повторите попытку"},
     "ar": {"JAV 视频，支持推荐、热门、搜索与 HLS 播放": "مقاطع JAV مع توصيات وقوائم شائعة وبحث وتشغيل HLS", "推荐列表暂不可用": "التوصيات غير متاحة مؤقتًا", "推荐配置暂不可用": "إعدادات التوصيات غير متاحة مؤقتًا", "播放线路暂不可用": "التشغيل غير متاح مؤقتًا", "请刷新推荐列表后重试": "حدّث التوصيات وحاول مرة أخرى"},
   },
-  key: 'av123x', name: '123AV＋', version: '0.0.1', minAppVersion: '0.14.0', type: 'video', category: 'jav', color: '#EF4444',
+  key: 'av123x', name: '123AV＋', version: '0.0.2', minAppVersion: '0.14.0', type: 'video', category: 'jav', color: '#EF4444',
   description: 'JAV 视频，带账号登录、收藏与演员追踪，原生 HLS 播放',
   homepage: 'https://123av.com', domains: ['123av.com', 'sadie-shop.site'], language: 'zh-Hans',
   network: {mode: 'browser', origin: 'https://123av.com', vpnHint: true},
@@ -188,14 +188,16 @@ Park.register({
   async feed(key, req) {
     if (key === 'favorites') {
       if (!(await this.authUser())) throw Park.error('LOGIN_REQUIRED', '请先登录');
-      const doc = await this.getPage('/cn/me/collection');
-      return { items: this.cards(doc), page: 1, totalPages: 1, hasNext: false };
+      let items = this.cards(await this.getPage('/cn/me/collection'));
+      if (!items.length) {
+        try { items = this.cards(await this.getPage('/cn/me/following')); } catch (_) {}
+      }
+      return { items, page: 1, totalPages: 1, hasNext: false };
     }
     if (key === 'actresses') {
       const slug = String((req.options || {}).actress || '');
       if (!slug) throw Park.error('CONFIG', '请选择演员');
       if (!/^[a-z0-9-]{1,100}$/.test(slug)) throw Park.error('CONFIG', '演员无效');
-      if (!(await this.authUser())) throw Park.error('LOGIN_REQUIRED', '请先登录');
       return this.listing('/cn/actresses/' + slug, req);
     }
     if (key === 'categories') {
@@ -219,16 +221,24 @@ Park.register({
   },
   async filterOptions(req) {
     if (req.scope === 'feed' && req.feed === 'actresses' && req.filter === 'actress') {
-      if (!(await this.authUser())) throw Park.error('LOGIN_REQUIRED', '请先登录');
-      const doc = await this.getPage('/cn/me/actresses');
-      const options = [{ value: '', label: '选择演员' }], seen = new Set();
-      for (const a of doc.querySelectorAll('a[href]')) {
-        const m = /^\/cn\/actresses\/([a-z0-9-]{1,100})$/.exec(a.getAttribute('href') || '');
-        const label = Park.html.text(a);
-        if (!m || !label || seen.has(m[1])) continue;
-        seen.add(m[1]);
-        options.push({ value: m[1], label });
-        if (options.length > 1000) throw Park.error('PARSE', '演员列表解析失败');
+      const options = [{ value: '', label: '选择演员' }];
+      const seen = new Set();
+      const collect = (doc, prefix) => {
+        for (const a of doc.querySelectorAll('a[href]')) {
+          const m = /^\/cn\/actresses\/([a-z0-9-]{1,100})$/.exec(a.getAttribute('href') || '');
+          const label = Park.html.text(a);
+          if (!m || !label || seen.has(m[1])) continue;
+          seen.add(m[1]);
+          options.push({ value: m[1], label: prefix + label });
+          if (options.length > 1000) throw Park.error('PARSE', '演员列表解析失败');
+        }
+      };
+      // 登录了先拿「我的女演员」，这个是关注列表；没登录或为空就退回公开目录。
+      if (await this.authUser()) {
+        try { collect(await this.getPage('/cn/me/actresses'), '★ '); } catch (_) {}
+      }
+      if (options.length === 1) {
+        collect(await this.getPage('/cn/actresses'), '');
       }
       return options;
     }
