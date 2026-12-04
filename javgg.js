@@ -168,7 +168,7 @@
   Park.register({
     key: 'javgg',
     name: 'JAVGG',
-    version: '0.0.4',
+    version: '0.0.5',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'jav',

@@ -195,7 +195,7 @@
   Park.register({
     key: 'hotgirl',
     name: 'HotGirl.asia',
-    version: '0.0.3',
+    version: '0.0.4',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',
