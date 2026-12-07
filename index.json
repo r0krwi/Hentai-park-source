@@ -291,6 +291,26 @@
       "category": "jav",
       "file": "av123x.js",
       "description": "JAV 视频，带账号登录、我的收藏与演员追踪，原生 HLS 播放"
+    },
+    {
+      "key": "asianude4u",
+      "name": "Asianude4u",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "asianude4u.js",
+      "description": "亚洲写真图集，Graphis/Met-Art/ASIAN4YOU 等厂牌分类"
+    },
+    {
+      "key": "cospie",
+      "name": "Cospie",
+      "version": "0.0.1",
+      "minAppVersion": "0.14.0",
+      "type": "video",
+      "category": "nsfw",
+      "file": "cospie.js",
+      "description": "亚洲 Coser 与素人视频，原生 MP4"
     }
   ]
 }
