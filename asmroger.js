@@ -12,6 +12,8 @@
   const DOMAINS = ['asmroger.com'];
   const API = ORIGIN + '/wp-json/wp/v2';
   const PER_PAGE = 24;
+  const LIST_FIELDS = 'id,date,slug,title,link,featured_media,excerpt,_links,_embedded';
+  const EMBED = 'wp:term,wp:featuredmedia';
   const CACHE_TTL = 60000;
   // GitHub Pages 上的播放器外壳页（只放一个 iframe，绕开播放页的顶层跳转）。
   const SHELL = 'https://r0krwi.github.io/Hentai-park-source/player.html';
@@ -125,7 +127,7 @@
   }
 
   async function listPosts(source, params) {
-    const url = apiUrl('/posts', { per_page: PER_PAGE, _embed: '1', ...params });
+    const url = apiUrl('/posts', { per_page: PER_PAGE, _embed: EMBED, _fields: LIST_FIELDS, ...params });
     const data = await apiGet(source, url);
     if (!Array.isArray(data)) throw Park.error('PARSE', '加载失败');
     return data;
@@ -178,7 +180,7 @@
   Park.register({
     key: 'asmroger',
     name: 'ASMROGER',
-    version: '0.0.4',
+    version: '0.0.5',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'asmr',

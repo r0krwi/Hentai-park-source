@@ -13,6 +13,8 @@
   const DOMAINS = ['jrants.com'];
   const API = ORIGIN + '/wp-json/wp/v2';
   const PER_PAGE = 24;
+  const LIST_FIELDS = 'id,date,slug,title,link,featured_media,excerpt,_links,_embedded';
+  const EMBED = 'wp:term,wp:featuredmedia';
   const CACHE_TTL = 60000;
 
   const FEEDS = {
@@ -141,7 +143,7 @@
   }
 
   async function listPosts(source, params) {
-    const data = await apiGet(source, apiUrl('/posts', { per_page: PER_PAGE, _embed: '1', ...params }));
+    const data = await apiGet(source, apiUrl('/posts', { per_page: PER_PAGE, _embed: EMBED, _fields: LIST_FIELDS, ...params }));
     if (!Array.isArray(data)) throw Park.error('PARSE', '加载失败');
     return data;
   }
@@ -180,7 +182,7 @@
   Park.register({
     key: 'jrants',
     name: '青年美圖',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',

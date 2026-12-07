@@ -15,7 +15,7 @@
     {
       "key": "asmroger",
       "name": "ASMROGER",
-      "version": "0.0.4",
+      "version": "0.0.5",
       "minAppVersion": "0.14.0",
       "type": "video",
       "category": "asmr",
@@ -25,7 +25,7 @@
     {
       "key": "cosblay",
       "name": "Cos波蕾",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
@@ -35,7 +35,7 @@
     {
       "key": "amazonlove",
       "name": "Love Asian Babes",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
@@ -45,7 +45,7 @@
     {
       "key": "jrants",
       "name": "青年美圖",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
@@ -55,7 +55,7 @@
     {
       "key": "imgcup",
       "name": "ImgCup",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
@@ -85,7 +85,7 @@
     {
       "key": "aagfans",
       "name": "AAG Fans",
-      "version": "0.0.5",
+      "version": "0.0.6",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
@@ -95,7 +95,7 @@
     {
       "key": "hotgirl",
       "name": "HotGirl.asia",
-      "version": "0.0.5",
+      "version": "0.0.6",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
@@ -115,7 +115,7 @@
     {
       "key": "everia",
       "name": "Everia.club",
-      "version": "0.0.2",
+      "version": "0.0.3",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
