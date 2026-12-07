@@ -11,7 +11,7 @@
   'use strict';
 
   const ORIGIN = 'https://hotgirl.asia';
-  const DOMAINS = ['hotgirl.asia'];
+  const DOMAINS = ['hotgirl.asia', 'everiaclub.com'];
   const API = ORIGIN + '/wp-json/wp/v2';
   const PER_PAGE = 24;
   const CACHE_TTL = 60000;
@@ -195,7 +195,7 @@
   Park.register({
     key: 'hotgirl',
     name: 'HotGirl.asia',
-    version: '0.0.4',
+    version: '0.0.5',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',

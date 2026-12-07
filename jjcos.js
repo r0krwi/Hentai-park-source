@@ -9,7 +9,7 @@
   'use strict';
 
   const ORIGIN = 'https://jjcos.com';
-  const DOMAINS = ['jjcos.com'];
+  const DOMAINS = ['jjcos.com', 'wp.com'];
   const CACHE_TTL = 60000;
 
   const FEEDS = {
@@ -119,7 +119,7 @@
   Park.register({
     key: 'jjcos',
     name: 'JJCOS',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',

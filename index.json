@@ -65,7 +65,7 @@
     {
       "key": "kup4k",
       "name": "4kUp",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
@@ -85,7 +85,7 @@
     {
       "key": "aagfans",
       "name": "AAG Fans",
-      "version": "0.0.4",
+      "version": "0.0.5",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
@@ -95,7 +95,7 @@
     {
       "key": "hotgirl",
       "name": "HotGirl.asia",
-      "version": "0.0.4",
+      "version": "0.0.5",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
@@ -115,7 +115,7 @@
     {
       "key": "everia",
       "name": "Everia.club",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
@@ -135,7 +135,7 @@
     {
       "key": "kiutaku",
       "name": "Kiutaku",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
@@ -155,7 +155,7 @@
     {
       "key": "sixteenknote",
       "name": "16K 梗图库",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
@@ -175,7 +175,7 @@
     {
       "key": "fuligirl",
       "name": "福利姬美图",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
@@ -225,7 +225,7 @@
     {
       "key": "fourkhd",
       "name": "4KHD",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
@@ -245,7 +245,7 @@
     {
       "key": "jjcos",
       "name": "JJCOS",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "minAppVersion": "0.14.0",
       "type": "comic",
       "category": "gallery",
@@ -285,7 +285,7 @@
     {
       "key": "av123x",
       "name": "123AV＋",
-      "version": "0.0.2",
+      "version": "0.0.3",
       "minAppVersion": "0.14.0",
       "type": "video",
       "category": "jav",

@@ -10,7 +10,7 @@
   'use strict';
 
   const ORIGIN = 'https://16knote.com';
-  const DOMAINS = ['16knote.com'];
+  const DOMAINS = ['16knote.com', 'wp.com'];
   const PAGE_SIZE = 50;
   const CACHE_TTL = 60000;
 
@@ -121,7 +121,7 @@
   Park.register({
     key: 'sixteenknote',
     name: '16K 梗图库',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',

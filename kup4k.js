@@ -10,7 +10,7 @@
   'use strict';
 
   const ORIGIN = 'https://4kup.net';
-  const DOMAINS = ['4kup.net'];
+  const DOMAINS = ['4kup.net', 'blogger.googleusercontent.com', 'bp.blogspot.com'];
   const API = ORIGIN + '/wp-json/wp/v2';
   const PER_PAGE = 24;
   const CACHE_TTL = 60000;
@@ -162,7 +162,7 @@
   Park.register({
     key: 'kup4k',
     name: '4kUp',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',

@@ -8,7 +8,7 @@
   'use strict';
 
   const ORIGIN = 'https://fuligirl.top';
-  const DOMAINS = ['fuligirl.top'];
+  const DOMAINS = ['fuligirl.top', 'teleimgs.pages.dev'];
   const CACHE_TTL = 60000;
   const IMAGE_HOST = /teleimgs\.pages\.dev/;
 
@@ -112,7 +112,7 @@
   Park.register({
     key: 'fuligirl',
     name: '福利姬美图',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',

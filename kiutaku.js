@@ -10,7 +10,7 @@
   'use strict';
 
   const ORIGIN = 'https://kiutaku.com';
-  const DOMAINS = ['kiutaku.com'];
+  const DOMAINS = ['kiutaku.com', 'mitaku.net'];
   const CACHE_TTL = 60000;
 
   const FEEDS = {
@@ -120,7 +120,7 @@
   Park.register({
     key: 'kiutaku',
     name: 'Kiutaku',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',

@@ -7,7 +7,7 @@
   'use strict';
 
   const ORIGIN = 'https://everia.club';
-  const DOMAINS = ['everia.club'];
+  const DOMAINS = ['everia.club', 'airibox.top', 'karubox.top'];
   const API = ORIGIN + '/wp-json/wp/v2';
   const PER_PAGE = 24;
   const CACHE_TTL = 60000;
@@ -159,7 +159,7 @@
   Park.register({
     key: 'everia',
     name: 'Everia.club',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',

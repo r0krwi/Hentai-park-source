@@ -9,7 +9,7 @@
   'use strict';
 
   const ORIGIN = 'https://www.4khd.com';
-  const DOMAINS = ['4khd.com'];
+  const DOMAINS = ['4khd.com', 'wp.com'];
   const API = ORIGIN + '/wp-json/wp/v2';
   const PER_PAGE = 24;
   const CACHE_TTL = 60000;
@@ -175,7 +175,7 @@
   Park.register({
     key: 'fourkhd',
     name: '4KHD',
-    version: '0.0.1',
+    version: '0.0.2',
     minAppVersion: '0.14.0',
     type: 'comic',
     category: 'gallery',
