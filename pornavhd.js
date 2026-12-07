@@ -141,7 +141,7 @@
   Park.register({
     key: 'pornavhd',
     name: 'PornAvhd',
-    version: '0.0.3',
+    version: '0.0.4',
     minAppVersion: '0.14.0',
     type: 'video',
     category: 'jav',
@@ -149,7 +149,7 @@
     description: 'JAV 视频，最新优先；播放经播放器外壳页加载（JW Player，非混淆播放器）',
     homepage: ORIGIN,
     domains: DOMAINS,
-    network: { mode: 'browser', origin: 'https://pornavhd.com' },
+    network: { mode: 'auto', origin: 'https://pornavhd.com' },
     imageHeaders: { Referer: ORIGIN + '/' },
     browseLayout: 'grid',
     defaultFeed: 'latest',
